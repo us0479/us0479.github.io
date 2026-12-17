@@ -66,7 +66,6 @@ code { font-size: .92em; }
 .proof { border-top: 3px solid #289486; padding: 14px 16px; background: var(--white); border-radius: 7px 7px 13px 13px; }
 .proof p { color: var(--muted); margin-top: 6px; font-size: .92rem; }
 .links { display: flex; flex-wrap: wrap; gap: 9px 18px; margin-block: 12px; font-size: .93rem; }
-.date-note { border-left: 3px solid #35877b; padding: 7px 0 7px 13px; margin-bottom: 13px; color: var(--text); }
 .timeline { background: var(--white); border: 1px solid var(--line); border-radius: 13px; overflow: hidden; margin-bottom: 12px; }
 .timeline summary { cursor: pointer; padding: 13px 18px; font-weight: 720; color: var(--teal); }
 .timeline[open] summary { border-bottom: 1px solid var(--line); }
