@@ -1,270 +1,80 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="us0479의 데이터베이스와 정보보안 학습 기록">
-  <title>us0479 | 개발 기록</title>
-
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      font-family: "Segoe UI", "Malgun Gothic", sans-serif;
-      line-height: 1.7;
-      color: #243247;
-      background: #f4f7fb;
-    }
-
-    a {
-      color: #2563eb;
-      text-decoration: none;
-    }
-
-    a:hover {
-      text-decoration: underline;
-    }
-
-    a:focus-visible {
-      outline: 3px solid #2563eb;
-      outline-offset: 4px;
-    }
-
-    .container {
-      width: 92%;
-      max-width: 960px;
-      margin: 0 auto;
-    }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 20px;
-      padding: 24px 0;
-      border-bottom: 1px solid #dce4ef;
-    }
-
-    .brand {
-      font-size: 20px;
-      font-weight: 700;
-      color: #172b49;
-    }
-
-    nav {
-      display: flex;
-      gap: 20px;
-    }
-
-    .hero {
-      padding: 64px 0 40px;
-    }
-
-    .label {
-      display: inline-block;
-      padding: 5px 12px;
-      border-radius: 20px;
-      color: #1d4ed8;
-      background: #e5edff;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    h1 {
-      margin: 18px 0;
-      font-size: clamp(30px, 5vw, 46px);
-      line-height: 1.3;
-      color: #172b49;
-    }
-
-    .intro {
-      max-width: 650px;
-      color: #56657a;
-      font-size: 18px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-      margin-bottom: 20px;
-    }
-
-    .card {
-      padding: 28px;
-      border: 1px solid #e0e7f0;
-      border-radius: 16px;
-      background: #ffffff;
-    }
-
-    h2 {
-      margin: 0 0 14px;
-      font-size: 23px;
-      color: #172b49;
-    }
-
-    h3 {
-      margin: 12px 0;
-      font-size: 20px;
-    }
-
-    .muted {
-      color: #64748b;
-    }
-
-    ul,
-    ol {
-      padding-left: 22px;
-    }
-
-    li {
-      margin-bottom: 10px;
-    }
-
-    .notice {
-      margin-top: 20px;
-      padding: 14px 16px;
-      border-radius: 10px;
-      color: #445875;
-      background: #f0f5ff;
-    }
-
-    footer {
-      padding: 30px 0;
-      color: #64748b;
-      font-size: 14px;
-    }
-
-    .project-actions { display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin:24px 0 16px; }
-    .action-primary { display:inline-block; padding:11px 18px; border-radius:10px; background:#2563eb; color:white; font-weight:700; }
-    nav { flex-wrap:wrap; }
-    @media (max-width: 640px) {
-      header {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 12px;
-      }
-
-      .hero {
-        padding-top: 40px;
-      }
-
-      .grid {
-        grid-template-columns: 1fr;
-      }
-
-      .card {
-        padding: 22px;
-      }
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="BankWatch 데이터베이스체제 텀프로젝트의 최종 제출 자료, 실행 소스, 검증과 개발 이력">
+  <title>BankWatch · 데이터베이스체제 텀프로젝트 | us0479</title>
+  <link rel="stylesheet" href="./bankwatch/submission-assets/submission.css">
 </head>
-
 <body>
-  <div class="container">
-    <header>
-      <a class="brand" href="./">us0479</a>
-
-      <nav aria-label="주요 메뉴">
-        <a href="#project">프로젝트</a>
-        <a href="#progress">개발 기록</a>
-        <a href="./bankwatch/">BankWatch 체험</a>
-        <a
-          href="https://github.com/us0479"
-          target="_blank"
-          rel="noopener noreferrer"
-        >GitHub</a>
-      </nav>
-    </header>
-
-    <main>
-      <section class="hero" aria-labelledby="page-title">
-        <span class="label">데이터베이스 · 정보보안</span>
-        <h1 id="page-title">직접 만들고 이해하는 개발 기록</h1>
-        <p class="intro">
-          데이터베이스와 정보보안을 공부하며,
-          구현 과정과 검증 결과를 기록하는 us0479의 개인 홈페이지입니다.
-        </p>
-      </section>
-
-      <div class="grid">
-        <section class="card" aria-labelledby="about-title">
-          <h2 id="about-title">소개</h2>
-          <p>
-            기능이 동작하는 원리를 이해하고,
-            직접 구현한 내용을 설명할 수 있는 개발을 목표로 합니다.
-          </p>
-          <p class="muted">
-            BankWatch의 설계·구현과 실제 Windows 실행 검증을 마치고,
-            브라우저 체험판과 공개용 소스를 정리하고 있습니다.
-          </p>
-        </section>
-
-        <section class="card" id="progress" aria-labelledby="progress-title">
-          <h2 id="progress-title">개발 진행 상황</h2>
-          <ol>
-            <li>BankWatch v1.11: 8개 테이블·SQL·Java 앱·제출 문서 작성(문서 개정, 실행 코드는 v1.10 검증본과 동일)</li>
-            <li>실제 Windows 검증: PostgreSQL 통합 테스트 10개, 인증 HTTP 48요청·132검사 통과</li>
-            <li>GitHub Pages: 브라우저 체험판과 공개용 소스 제공</li>
-          </ol>
-        </section>
+  <a class="skip-link" href="#main">본문 바로가기</a>
+  <header class="top">
+    <div class="container nav">
+      <a class="brand" href="./">us0479 / BankWatch</a>
+      <nav aria-label="주 메뉴"><a href="#submission">제출 자료</a><a href="#verification">검증</a><a href="#history">변경 이력</a><a href="https://github.com/us0479/bankwatch-db">검토 저장소</a></nav>
+    </div>
+  </header>
+  <main class="container" id="main">
+    <section class="hero" aria-labelledby="title">
+      <div>
+        <p class="meta">데이터베이스체제 1인 텀프로젝트 · v1.13</p>
+        <h1 id="title">BankWatch</h1>
+        <p class="tagline">로그인 기록에서 계정 보호까지</p>
+        <p class="lede">새 기기 로그인 뒤 어떤 기록을 보고 조사해야 할까요? BankWatch는 가상 금융 로그에서 탐지 근거를 남기고, 관제 담당자의 조사와 보호 조치를 연결합니다.</p>
+        <div class="buttons"><a class="button primary" href="./bankwatch/downloads/v1.13/BankWatch_final_public.zip" download>공개 제출 ZIP ↓</a><a class="button" href="./bankwatch/">브라우저 체험</a></div>
       </div>
-
-      <section class="card" id="project" aria-labelledby="project-title">
-        <span class="label">BankWatch v1.11 · 실행 검증 완료</span>
-        <h2 id="project-title">BankWatch</h2>
-        <h3>모바일뱅킹 계정 이상접속 탐지 및 사고 대응 관리</h3>
-
-        <p>
-          가상 모바일뱅킹 인증 서버가 확정한 성공·실패 로그를 CSV로 수집합니다.
-          R02는 같은 고객의 고정 10분 구간에서 신규 기기 로그인 성공보다 앞선 실패가 5건 이상이면 조사 후보로 찾습니다.
-          원본 근거, 담당자 선점, 사건 상태와 가상 계정 보호 상태, 대응 이력을 연결합니다.
-        </p>
-
-        <ul>
-          <li>정상 7건: 후보 2개 · 대표 성공 ID 6 · 경보 1개 · 근거 6개 · 재탐지 신규 0개</li>
-          <li>업무 흐름: 관리자 입력·탐지, 담당자 선점·보호·종료, 관리자 보호 해제</li>
-          <li>실제 검증: PostgreSQL 16.16의 동시 선점·버전·입력/연결 중단 롤백·월별 파티션·실행 계획·교착 재시도</li>
-        </ul>
-
-        <div class="project-actions" aria-label="BankWatch 자료">
-          <a class="action-primary" href="./bankwatch/">브라우저에서 체험하기 →</a>
-          <a href="./bankwatch/downloads/BankWatch-v1.11-public-source.zip" download>공개용 전체 소스 ZIP</a>
-          <a href="https://github.com/us0479/us0479.github.io/tree/main/bankwatch/source">소스 내용 보기</a>
-        </div>
-        <p class="muted">
-          <a href="./bankwatch/downloads/BankWatch-v1.11-final-public.zip" download>최종 공개 묶음 ZIP(제출 3문서·소스·발표 제작 프롬프트)</a> ·
-          <a href="./bankwatch/downloads/BankWatch_Claude_Presentation_Prompt.md" download>Claude 발표 PPT·대본 제작 프롬프트</a> ·
-          <a href="./bankwatch/downloads/PRESENTATION_INPUT_GUIDE.md" download>발표 입력 안내(총10분)</a> ·
-          <a href="./bankwatch/downloads/BankWatch_topic_registration.txt" download>주제등록문</a>
-        </p>
-        <p class="muted">
-          제출 문서:
-          <a href="./bankwatch/downloads/BankWatch_user-scenario.md" download>사용자 시나리오</a> ·
-          <a href="./bankwatch/downloads/BankWatch_erd.pdf">논리 ERD PDF</a> ·
-          <a href="./bankwatch/downloads/BankWatch_spec.xlsx" download>DB 명세 XLSX</a> ·
-          <a href="./bankwatch/downloads/BankWatch_data_dictionary.md" download>데이터 사전</a>
-        </p>
-        <p class="muted">
-          <a href="./bankwatch/verification-summary.json">실제 앱 검증 요약</a> ·
-          <a href="./bankwatch/downloads/SHA256SUMS.txt">다운로드 체크섬</a> ·
-          <a href="https://github.com/us0479/bankwatch-db">제출용 비공개 저장소(접근 권한 필요)</a>
-        </p>
-        <p class="notice">
-          GitHub Pages 체험판은 브라우저의 가상 데이터로 동작합니다.
-          Java 서버·PostgreSQL·실제 인증을 실행하는 서비스와 구분하며,
-          실제 Spring Boot·PostgreSQL 검증은 Windows 호스트 앱과 별도 DB에서 수행했습니다.
-          공개용 소스는 비공개 검증 원문과 비밀번호를 제외한 v1.11-public.1입니다.
-        </p>
-      </section>
-    </main>
-
-    <footer>
-      us0479 · 개인 학습 및 프로젝트 기록
-    </footer>
-  </div>
+      <figure>
+        <div class="shot"><img src="./bankwatch/submission-assets/incident-history.png" alt="실제 BankWatch 화면에서 관제 담당자 A의 배정·보호·종료와 관리자의 해제 이력이 보인다" width="1440" height="900"></div>
+        <figcaption>실제 Spring Boot 앱 · 보호와 해제의 실행자를 각각 기록</figcaption>
+      </figure>
+    </section>
+    <div class="metric-row" aria-label="프로젝트 규모">
+      <div class="metric"><strong>8</strong><span>논리 엔터티</span></div>
+      <div class="metric"><strong>23</strong><span>명세 SQL</span></div>
+      <div class="metric"><strong>10</strong><span>통합시험 통과</span></div>
+    </div>
+    <section class="section" id="submission">
+      <header><h2>최종 제출 자료</h2><p>공개 문서에는 GitHub 계정명을 표시했습니다. 원본 제출 파일과 검증 보고서는 교수님 검토용 비공개 저장소에서 열 수 있습니다.</p></header>
+      <div class="resources"><a class="resource" href="./bankwatch/downloads/v1.13/BankWatch_user-scenario.md" download><span class="type" aria-hidden="true">MD</span><span><b>사용자 시나리오</b><small>주제 선택, 업무 흐름, 정상·예외 시나리오</small></span></a>
+<a class="resource" href="./bankwatch/downloads/v1.13/BankWatch_erd.pdf" download><span class="type" aria-hidden="true">PDF</span><span><b>논리 ERD</b><small>8개 엔터티의 관계, 키, DB 제약</small></span></a>
+<a class="resource" href="./bankwatch/downloads/v1.13/BankWatch_spec.xlsx" download><span class="type" aria-hidden="true">XLSX</span><span><b>기능 명세서</b><small>요구사항·함수·대표 SQL·테스트 근거</small></span></a>
+<a class="resource" href="./bankwatch/downloads/v1.13/BankWatch_source.zip" download><span class="type" aria-hidden="true">ZIP</span><span><b>실행 소스</b><small>Java 21 · Spring Boot · PostgreSQL 16</small></span></a>
+<a class="resource" href="./bankwatch/downloads/v1.13/BankWatch_data_dictionary.md" download><span class="type" aria-hidden="true">MD</span><span><b>데이터 사전</b><small>속성·자료형·NULL·제약과 상태</small></span></a>
+<a class="resource" href="./bankwatch/downloads/v1.13/verification.json" download><span class="type" aria-hidden="true">JSON</span><span><b>검증 결과</b><small>JUnit·브라우저·실행 계획의 수치와 범위</small></span></a></div>
+      <div class="review"><a href="https://github.com/us0479/bankwatch-db/tree/main/submission/v1.13">교수님 검토용 원본 열기 ↗</a><p>GitHub 로그인 및 저장소 접근 권한 필요</p></div>
+      <div class="links"><a href="./bankwatch/downloads/v1.13/BankWatch_presentation.pptx" download>발표자료 PPTX</a><a href="./bankwatch/downloads/v1.13/BankWatch_script.txt" download>발표 대본</a><a href="./bankwatch/downloads/v1.13/BankWatch_demo.mp4">시연 영상 MP4</a><a href="./bankwatch/downloads/v1.13/SHA256SUMS.txt">공개 파일 체크섬</a></div>
+    </section>
+    <section class="section" id="verification">
+      <header><h2>DB에서 확인한 결과</h2><p>Java 앱과 격리한 PostgreSQL에서 가상 로그 입력, 탐지와 조치, 실패 처리까지 확인했습니다. 웹 체험은 브라우저에서 가상 데이터로 실행됩니다.</p></header>
+      <div class="evidence">
+        <article class="proof"><h3>근거가 남는 탐지</h3><p>7개 로그에서 후보 2건, 대표 성공 ID 6, 경보 1건과 근거 6건. 재탐지 신규 경보 0건.</p></article>
+        <article class="proof"><h3>동시에 맡아도 배정은 한 건</h3><p>두 관제 요청의 응답은 200 / 409. 사건과 배정 이력이 각각 1건 남았습니다.</p></article>
+        <article class="proof"><h3>CSV 중간 오류는 전량 롤백</h3><p>두 번째 행에서 고객 참조를 찾지 못해 첫 신규 행도 취소됐습니다. 기존 7건 유지, 신규 0건.</p></article>
+      </div>
+      <div class="links"><a href="./bankwatch/downloads/v1.13/verification.json">SQL 실행 계획과 측정 범위</a><a href="https://github.com/us0479/bankwatch-db/blob/main/submission/v1.13/VERIFICATION.md">검증 보고서 원본 ↗</a></div>
+    </section>
+    <section class="section" id="history">
+      <header><h2>개발 과정과 기여</h2><p>초기 설계에서 실제 PostgreSQL 검증, 수업 서버 적용, 발표 피드백 반영까지 확인된 기록을 정리했습니다.</p></header>
+      <p class="date-note"><strong>2026.11.03–12.17 KST</strong> · 소스·전달·Pages 브랜치의 중복 제외 커밋 55개, 기록이 있는 날짜 7일. 시작일과 종료일을 포함한 45일은 기록이 걸쳐 있는 달력 기간입니다. 실제 작업 시간은 별도 기록이 필요합니다.</p>
+      <details class="timeline" open><summary>v1.10–v1.13 · 실행 검증과 최종 제출</summary><ol><li class="entry"><span class="version">v1.10</span><div><h3>Windows 환경에서 코드·DB·앱 검증</h3><p>남은 소스를 일괄 대조하고 B1의 빌드와 B2의 별도 PostgreSQL·JAR HTTP 시험을 확인했다. 최종 문서와 패키지 정리의 실행 기준선을 만들었다.</p><small>Windows B1·B2·C1 기록 / 2026-11-19</small></div></li>
+<li class="entry"><span class="version">v1.11</span><div><h3>시나리오 개정과 검증된 배포 준비</h3><p>수집 위치·사후 탐지·도메인과 DB의 필요성, 경계 상황을 시나리오에 추가했다. 공개 패키지와 브라우저 체험을 정리하고 실제 Spring Boot 배포 절차를 검증했다.</p><small>소스 main 반영 2026-11-19 / 실행 준비 11-25 / 제출 문서 정리 11-30</small></div></li>
+<li class="entry"><span class="version">v1.12</span><div><h3>교수 피드백을 반영한 역할·업무 흐름</h3><p>가상 핀테크사의 인증운영 파트, 운영 관리자와 관제 담당자 A·B로 역할을 구체화했다. ERD 첫 장과 명세의 업무흐름을 시나리오의 정상·예외 경로에 연결했다.</p><small>최종 제출 문서 개정 · 2026-12-17</small></div></li>
+<li class="entry"><span class="version">v1.13</span><div><h3>프로젝트 목적과 DB 구현 근거</h3><p>육하원칙, 상용 사례와 직접 구현한 범위, 관계 제약과 동시성·롤백을 선택한 이유를 정리했다. 명세의 구현근거에서 코드·SQL·테스트를 추적하고 PostgreSQL 통합시험 10건을 다시 확인했다.</p><small>현재 제출 기준 · 2026-12-17</small></div></li></ol></details>
+      <details class="timeline"><summary>v1.4–v1.9 · 검증과 문서 정리</summary><ol><li class="entry"><span class="version">v1.4</span><div><h3>재현용 소스 스냅샷</h3><p>54개 항목의 소스 ZIP을 보존하고 압축 무결성, 파일 해시, 실행 권한을 확인했다.</p><small>v1.4 / 명세 r6 보존본을 인용한 다음 패키지 검토</small></div></li>
+<li class="entry"><span class="version">v1.5</span><div><h3>검증 실행과 문서 연결</h3><p>소스 ZIP·문서·시험 당시의 실행 환경을 연결하고, 현재 입력과 과거 JAR의 검증 범위를 구분했다.</p><small>매니페스트 1.2 / 내부 v1.5·명세 r7</small></div></li>
+<li class="entry"><span class="version">v1.6</span><div><h3>새 빌드에서 정상·예외·동시성 확인</h3><p>일곱 검증 그룹의 실행 결과를 연결했다. CSV 오류와 보호 중단, 담당자 경쟁 및 오래된 버전에서 이전 상태가 어떻게 보존되는지 기록했다.</p><small>v1.7 직전 기록 / 내부 v1.6·명세 r8</small></div></li>
+<li class="entry"><span class="version">v1.7</span><div><h3>상태 변화와 시연 검증</h3><p>자동 기술 리허설과 검증 결과를 문서에 연결했다. 사건 종료와 계정 접근 상태를 각각 보여주고, 보존한 시험과 현재 코드의 범위를 비교했다.</p><small>v1.7 문서·명세 r9 / 2026-11-18 자동 리허설</small></div></li>
+<li class="entry"><span class="version">v1.8</span><div><h3>Windows 제출 문서 정리</h3><p>논리 ERD·사용자 시나리오·데이터 사전을 Windows 작업에 전달하고, 8테이블 관계와 검증 근거를 문서에 맞췄다.</p><small>2026-11-19 문서별 전달 커밋</small></div></li>
+<li class="entry"><span class="version">v1.9</span><div><h3>개별 버전 식별 미확인</h3><p>v1.8 이후에는 명세 내부 r10 정리, Windows 실행 준비와 파일별 적용 기록이 확인된다. 해당 단계를 v1.9라고 명시한 독립 산출물은 확인되지 않았다.</p><small>명세 r10과 Windows 적용 기록만 확인</small></div></li></ol></details>
+      <details class="timeline"><summary>v1.0–v1.3 · 구현 방향과 초기 설계</summary><ol><li class="entry"><span class="version">v1.0</span><div><h3>프로젝트 뼈대</h3><p>개인 저장소와 홈페이지를 열고 모바일 금융 보안관제의 초기 범위를 잡았다. 초기 검증 매니페스트 1.0도 이후 보관본에 남겼다.</p><small>초기 Git 커밋 · 2026-11-03 KST</small></div></li>
+<li class="entry"><span class="version">v1.1</span><div><h3>초기 운영 방식 정리</h3><p>초기 API·운영자 초기화·기본 시험을 순차적으로 문서에 반영했다. v1.1 단독 변경은 묶음 기록에서 별도로 확인되지 않는다.</p><small>v1.7 시나리오에 보존된 v1.1~v1.5 범위 기록</small></div></li>
+<li class="entry"><span class="version">v1.2</span><div><h3>관계 모델 초안</h3><p>시나리오·ERD·데이터 사전의 내부 v1.2 초안을 기준으로, 모델·상태·단계별 시험 근거를 대조했다. 이후 v1.3의 교체 전 기준으로 기록돼 있다.</p><small>v1.3 문서 검토 기록 속 이전 버전 참조</small></div></li>
+<li class="entry"><span class="version">v1.3</span><div><h3>시나리오·ERD·데이터 사전 일치 확인</h3><p>8개 엔터티, 44개 속성, 10개 외래 키의 모델을 시나리오·ERD·데이터 사전에서 대조했다. 실제 SQL·제약과 함께 확인하고 명세 r5와 연결했다.</p><small>매니페스트 1.1 / 문서 내부 v1.3</small></div></li></ol></details>
+      <div class="scope"><h3>맡은 역할과 주요 결정</h3><p>1인 프로젝트로 로그인 기록을 근거로 조사하는 흐름을 주제로 선정했습니다. 수업 서버에서 원격 실행과 역할별 화면을 실습하고, 발표와 교수님 피드백을 바탕으로 역할·정상 시나리오·DB 선택 이유를 제출 문서에 구체화했습니다. 구현 검토·시험·문서·발표자료 정리에는 Codex와 Claude의 도움을 받았습니다.</p></div>
+      <div class="links"><a href="https://github.com/us0479/bankwatch-db/blob/main/submission/v1.13/PROGRESS.md">기록의 근거와 Git 이력 ↗</a><a href="https://github.com/us0479/us0479.github.io/commits/main/">공개 홈페이지 변경 이력 ↗</a></div>
+    </section>
+    <footer class="footer"><a href="https://github.com/us0479">GitHub us0479</a> · BankWatch 데이터베이스체제 프로젝트</footer>
+  </main>
 </body>
 </html>
