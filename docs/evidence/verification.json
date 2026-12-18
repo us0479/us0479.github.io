@@ -1,0 +1,151 @@
+{
+  "document_version": "v1.13",
+  "written_junit_evidence": {
+    "finished_kst": "2026-12-17T22:17:08+09:00",
+    "command": "mvn -Ppostgres-it verify",
+    "postgresql": "16.16",
+    "completed": 10,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "browser_evidence": {
+    "tested_kst": "2026-12-15T18:50:38+09:00",
+    "import_response": {
+      "totalRows": 7,
+      "insertedRows": 7,
+      "duplicateRows": 0
+    },
+    "detection": {
+      "candidateSuccesses": 2,
+      "candidateBuckets": 1,
+      "createdAlerts": 1,
+      "existingAlerts": 0,
+      "insertedEvidenceRows": 6
+    },
+    "redetection": {
+      "candidateSuccesses": 2,
+      "candidateBuckets": 1,
+      "createdAlerts": 0,
+      "existingAlerts": 1,
+      "insertedEvidenceRows": 0
+    },
+    "anchor": 6,
+    "claim": {
+      "analyst_a_http": 200,
+      "analyst_b_http": 409,
+      "winner": "analyst_a",
+      "concurrent_lock_waiters": 2,
+      "incident_rows": 1,
+      "claim_history_rows": 1
+    },
+    "bad_reference": {
+      "http": 400,
+      "response": {
+        "status": 400,
+        "message": "CSV 데이터 2행(헤더 제외): 등록되지 않은 고객 참조입니다."
+      },
+      "rows_before": 7,
+      "rows_after": 7,
+      "new_input_ids_persisted": 0
+    },
+    "stale": {
+      "http": 409,
+      "response": {
+        "status": 409,
+        "message": "사건이 변경되었습니다. 상세를 새로 조회하세요."
+      },
+      "saved_version": 1,
+      "close_history_rows": 0
+    },
+    "close": {
+      "incidentId": "1",
+      "version": 2,
+      "processingStatus": "CLOSED",
+      "accessStatus": "LOCKED",
+      "lockIncidentId": "1",
+      "closedAt": "2026-12-15T09:50:29.572627Z",
+      "resolution": "CONFIRMED"
+    },
+    "unlock": {
+      "incidentId": "1",
+      "version": 3,
+      "processingStatus": "CLOSED",
+      "accessStatus": "ACTIVE",
+      "lockIncidentId": null,
+      "closedAt": "2026-12-15T09:50:29.572627Z",
+      "resolution": "CONFIRMED"
+    },
+    "final_history_rows": 4
+  },
+  "test_10": {
+    "date": "2026-12-15T18:50:27.451093862+09:00",
+    "comparison": "Same data, QRY-05 and bind parameters. Single warm observations.",
+    "synthetic_rows": 30000,
+    "matching_rows": 100,
+    "analyzed_plans": [
+      {
+        "label": "pruning_on_before_index",
+        "partition_pruning": true,
+        "relations": [
+          "security_event_2026_11"
+        ],
+        "indexes_used": [
+          "security_event_2026_11_pkey"
+        ],
+        "actual_rows": 21,
+        "execution_ms": 1.059,
+        "planning_ms": 0.187,
+        "shared_hit_blocks": 44,
+        "shared_read_blocks": 0,
+        "result_matches": true
+      },
+      {
+        "label": "pruning_off_before_index",
+        "partition_pruning": false,
+        "relations": [
+          "security_event_2026_10",
+          "security_event_2026_11",
+          "security_event_2026_12"
+        ],
+        "indexes_used": [
+          "security_event_2026_10_pkey",
+          "security_event_2026_11_pkey",
+          "security_event_2026_12_pkey"
+        ],
+        "actual_rows": 21,
+        "execution_ms": 1.339,
+        "planning_ms": 0.458,
+        "shared_hit_blocks": 46,
+        "shared_read_blocks": 0,
+        "result_matches": true
+      },
+      {
+        "label": "pruning_on_after_index",
+        "partition_pruning": true,
+        "relations": [
+          "security_event_2026_11"
+        ],
+        "indexes_used": [
+          "security_event_2026_11_pkey"
+        ],
+        "actual_rows": 21,
+        "execution_ms": 0.774,
+        "planning_ms": 0.207,
+        "shared_hit_blocks": 44,
+        "shared_read_blocks": 0,
+        "result_matches": true
+      }
+    ]
+  },
+  "submission_retest": {
+    "finished_kst": "2026-12-18T21:18:48+09:00",
+    "command": "bash scripts/test-postgres.sh all",
+    "java": "21",
+    "postgresql": "16.16",
+    "completed": 10,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

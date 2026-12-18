@@ -14,3 +14,11 @@ target/
 Thumbs.db
 Desktop.ini
 .DS_Store
+# Python and XeLaTeX build files
+venv/
+.venv/
+__pycache__/
+*.aux
+*.toc
+*.out
+*.synctex.gz

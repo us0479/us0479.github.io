@@ -1,0 +1,111 @@
+% Extracted from the v1.13 data dictionary. Included by BankWatch_report.tex.
+
+\subsubsection*{operator\_\allowbreak{}user}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.18\linewidth}>{\raggedright\arraybackslash}p{.155\linewidth}p{.07\linewidth}>{\raggedright\arraybackslash}p{.185\linewidth}>{\raggedright\arraybackslash}p{.29\linewidth}@{}}
+\toprule 컬럼 & 자료형 & NULL & 기본값 & 키·업무 의미 \\
+\midrule
+\endhead
+\texttt{operator\_\allowbreak{}id} & \texttt{bigint} & 불가 & 자동 IDENTITY & PK. 운영자 내부 식별자 \\
+\texttt{login\_\allowbreak{}id} & \texttt{varchar(50)} & 불가 & 없음 & UQ. 관제 화면 로그인 ID \\
+\texttt{password\_\allowbreak{}hash} & \texttt{text} & 불가 & 없음 & 운영자 비밀번호 해시. BCrypt 생성·검증은 앱 책임 \\
+\texttt{display\_\allowbreak{}name} & \texttt{varchar(80)} & 불가 & 없음 & 운영자 표시 이름 \\
+\texttt{role} & \texttt{text} & 불가 & 없음 & ADMIN 또는 ANALYST \\
+\texttt{enabled} & \texttt{boolean} & 불가 & \texttt{true} & 운영자 인증 허용 여부. 고객 가입·접근 상태와 무관 \\
+\bottomrule
+\end{longtable}
+\textbf{검사 제약.} CHECK \texttt{role IN ('ADMIN', 'ANALYST')}
+
+\subsubsection*{customer\_\allowbreak{}account}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.18\linewidth}>{\raggedright\arraybackslash}p{.155\linewidth}p{.07\linewidth}>{\raggedright\arraybackslash}p{.185\linewidth}>{\raggedright\arraybackslash}p{.29\linewidth}@{}}
+\toprule 컬럼 & 자료형 & NULL & 기본값 & 키·업무 의미 \\
+\midrule
+\endhead
+\texttt{account\_\allowbreak{}id} & \texttt{bigint} & 불가 & 자동 IDENTITY & PK. 가상 고객 내부 식별자 \\
+\texttt{customer\_\allowbreak{}ref} & \texttt{varchar(40)} & 불가 & 없음 & UQ. CSV의 가상 고객 참조값. 예: C1001 \\
+\texttt{display\_\allowbreak{}name} & \texttt{varchar(80)} & 불가 & 없음 & 가상 고객 표시 이름 \\
+\texttt{lock\_\allowbreak{}incident\_\allowbreak{}id} & \texttt{bigint} & 허용 & 없음 & UQ·FK F10. 현재 보호 잠금의 원인 사건. NULL이면 접근 가능 \\
+\bottomrule
+\end{longtable}
+\subsubsection*{security\_\allowbreak{}event}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.18\linewidth}>{\raggedright\arraybackslash}p{.155\linewidth}p{.07\linewidth}>{\raggedright\arraybackslash}p{.185\linewidth}>{\raggedright\arraybackslash}p{.29\linewidth}@{}}
+\toprule 컬럼 & 자료형 & NULL & 기본값 & 키·업무 의미 \\
+\midrule
+\endhead
+\texttt{occurred\_\allowbreak{}at} & \texttt{timestamptz} & 불가 & 없음 & PK 첫 컬럼·파티션 키. 가상 서버의 이벤트 발생 시각 \\
+\texttt{event\_\allowbreak{}id} & \texttt{bigint} & 불가 & 없음 & PK 두 번째 컬럼. 원본이 지정한 양의 이벤트 ID \\
+\texttt{account\_\allowbreak{}id} & \texttt{bigint} & 불가 & 없음 & FK F01. 이벤트의 가상 고객 \\
+\texttt{device\_\allowbreak{}ref} & \texttt{varchar(100)} & 불가 & 없음 & 가상 서버가 제공한 기기 참조값 \\
+\texttt{event\_\allowbreak{}type} & \texttt{text} & 불가 & 없음 & LOGIN\_\allowbreak{}FAILED 또는 LOGIN\_\allowbreak{}SUCCESS \\
+\texttt{is\_\allowbreak{}new\_\allowbreak{}device} & \texttt{boolean} & 허용 & 없음 & 성공 당시 원본 시스템이 판정한 신규 기기 여부. 실패에서는 NULL \\
+\texttt{ingested\_\allowbreak{}at} & \texttt{timestamptz} & 불가 & \texttt{pg\_\allowbreak{}catalog.\allowbreak{}clock\_\allowbreak{}timestamp()} & BankWatch가 원본을 적재한 시각. 재입력 내용 비교에서는 제외 \\
+\bottomrule
+\end{longtable}
+\textbf{검사 제약.} CHECK \texttt{event\_\allowbreak{}id > 0} · CHECK \texttt{event\_\allowbreak{}type IN ('LOGIN\_\allowbreak{}FAILED', 'LOGIN\_\allowbreak{}SUCCESS')} · CHECK \texttt{(event\_\allowbreak{}type = 'LOGIN\_\allowbreak{}SUCCESS' AND\allowbreak{} is\_\allowbreak{}new\_\allowbreak{}device IS NOT NULL) OR (event\_\allowbreak{}type = 'LOGIN\_\allowbreak{}FAILED' AND\allowbreak{} is\_\allowbreak{}new\_\allowbreak{}device IS NULL)}
+
+\subsubsection*{detection\_\allowbreak{}rule}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.18\linewidth}>{\raggedright\arraybackslash}p{.155\linewidth}p{.07\linewidth}>{\raggedright\arraybackslash}p{.185\linewidth}>{\raggedright\arraybackslash}p{.29\linewidth}@{}}
+\toprule 컬럼 & 자료형 & NULL & 기본값 & 키·업무 의미 \\
+\midrule
+\endhead
+\texttt{rule\_\allowbreak{}id} & \texttt{bigint} & 불가 & 자동 IDENTITY & PK. 규칙 내부 식별자 \\
+\texttt{rule\_\allowbreak{}code} & \texttt{text} & 불가 & 없음 & UQ. 고정 시드 정책의 코드 R02 \\
+\texttt{rule\_\allowbreak{}name} & \texttt{text} & 불가 & 없음 & 규칙 표시 이름. 초기 시드 문구는 실패 후 신규 기기 로그인 성공이며 재시드는 기존 이름을 유지 \\
+\texttt{window\_\allowbreak{}seconds} & \texttt{smallint} & 불가 & 없음 & 고정 정책 설명값 600초 \\
+\texttt{threshold\_\allowbreak{}count} & \texttt{smallint} & 불가 & 없음 & 고정 정책 설명값 실패 5건 \\
+\bottomrule
+\end{longtable}
+\subsubsection*{alert}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.18\linewidth}>{\raggedright\arraybackslash}p{.155\linewidth}p{.07\linewidth}>{\raggedright\arraybackslash}p{.185\linewidth}>{\raggedright\arraybackslash}p{.29\linewidth}@{}}
+\toprule 컬럼 & 자료형 & NULL & 기본값 & 키·업무 의미 \\
+\midrule
+\endhead
+\texttt{alert\_\allowbreak{}id} & \texttt{bigint} & 불가 & 자동 IDENTITY & PK. 경보 식별자 \\
+\texttt{rule\_\allowbreak{}id} & \texttt{bigint} & 불가 & 없음 & FK F03·복합 UQ 첫 컬럼. 적용 규칙 \\
+\texttt{account\_\allowbreak{}id} & \texttt{bigint} & 불가 & 없음 & FK F02·복합 UQ 두 번째 컬럼. 경보 대상 고객 \\
+\texttt{bucket\_\allowbreak{}start} & \texttt{timestamptz} & 불가 & 없음 & 복합 UQ 세 번째 컬럼. 고정 탐지 구간의 포함 하한 \\
+\texttt{detected\_\allowbreak{}at} & \texttt{timestamptz} & 불가 & \texttt{pg\_\allowbreak{}catalog.\allowbreak{}clock\_\allowbreak{}timestamp()} & 경보 저장 시각. 원본의 발생 시각과 구별 \\
+\bottomrule
+\end{longtable}
+\subsubsection*{alert\_\allowbreak{}event}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.18\linewidth}>{\raggedright\arraybackslash}p{.155\linewidth}p{.07\linewidth}>{\raggedright\arraybackslash}p{.185\linewidth}>{\raggedright\arraybackslash}p{.29\linewidth}@{}}
+\toprule 컬럼 & 자료형 & NULL & 기본값 & 키·업무 의미 \\
+\midrule
+\endhead
+\texttt{alert\_\allowbreak{}id} & \texttt{bigint} & 불가 & 없음 & PK 첫 컬럼·FK F04. 근거를 보존할 경보 \\
+\texttt{event\_\allowbreak{}occurred\_\allowbreak{}at} & \texttt{timestamptz} & 불가 & 없음 & PK 두 번째 컬럼·FK F05 첫 컬럼. 원본 occurred\_\allowbreak{}at \\
+\texttt{event\_\allowbreak{}id} & \texttt{bigint} & 불가 & 없음 & PK 세 번째 컬럼·FK F05 두 번째 컬럼. 원본 event\_\allowbreak{}id \\
+\texttt{is\_\allowbreak{}anchor} & \texttt{boolean} & 불가 & 없음 & 해당 연결이 대표 성공이면 true, 선행 실패 근거이면 false \\
+\bottomrule
+\end{longtable}
+\textbf{검사 제약.} 부분 UNIQUE 인덱스 \texttt{(alert\_\allowbreak{}id) WHERE is\_\allowbreak{}anchor}; 경보당 true인 행 최대 1개
+
+\subsubsection*{incident}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.18\linewidth}>{\raggedright\arraybackslash}p{.155\linewidth}p{.07\linewidth}>{\raggedright\arraybackslash}p{.185\linewidth}>{\raggedright\arraybackslash}p{.29\linewidth}@{}}
+\toprule 컬럼 & 자료형 & NULL & 기본값 & 키·업무 의미 \\
+\midrule
+\endhead
+\texttt{incident\_\allowbreak{}id} & \texttt{bigint} & 불가 & 자동 IDENTITY & PK. 사건 식별자 \\
+\texttt{alert\_\allowbreak{}id} & \texttt{bigint} & 불가 & 없음 & UQ·FK F06. 사건의 유일한 경보 \\
+\texttt{assignee\_\allowbreak{}id} & \texttt{bigint} & 불가 & 없음 & FK F07. 선점한 담당 운영자 \\
+\texttt{created\_\allowbreak{}at} & \texttt{timestamptz} & 불가 & \texttt{pg\_\allowbreak{}catalog.\allowbreak{}clock\_\allowbreak{}timestamp()} & 사건 생성 시각 \\
+\texttt{closed\_\allowbreak{}at} & \texttt{timestamptz} & 허용 & 없음 & NULL이면 조사 중, 값이 있으면 종료 \\
+\texttt{resolution} & \texttt{text} & 허용 & 없음 & 종료 판정. CONFIRMED/FALSE\_\allowbreak{}POSITIVE/INCONCLUSIVE \\
+\texttt{version} & \texttt{integer} & 불가 & \texttt{0} & 오래된 화면·동시 갱신을 판별하는 버전 \\
+\bottomrule
+\end{longtable}
+\textbf{검사 제약.} CHECK \texttt{version >= 0} · CHECK \texttt{(closed\_\allowbreak{}at IS NULL) = (resolution IS NULL)} · CHECK \texttt{closed\_\allowbreak{}at IS NULL OR\allowbreak{} closed\_\allowbreak{}at >= created\_\allowbreak{}at} · CHECK \texttt{resolution IS NULL OR resolution IN ('CONFIRMED', 'FALSE\_\allowbreak{}POSITIVE', 'INCONCLUSIVE')}
+
+\subsubsection*{incident\_\allowbreak{}history}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.18\linewidth}>{\raggedright\arraybackslash}p{.155\linewidth}p{.07\linewidth}>{\raggedright\arraybackslash}p{.185\linewidth}>{\raggedright\arraybackslash}p{.29\linewidth}@{}}
+\toprule 컬럼 & 자료형 & NULL & 기본값 & 키·업무 의미 \\
+\midrule
+\endhead
+\texttt{history\_\allowbreak{}id} & \texttt{bigint} & 불가 & 자동 IDENTITY & PK. 이력 식별자 \\
+\texttt{incident\_\allowbreak{}id} & \texttt{bigint} & 불가 & 없음 & FK F08. 행동 대상 사건 \\
+\texttt{actor\_\allowbreak{}id} & \texttt{bigint} & 불가 & 없음 & FK F09. 실제 요청 세션의 운영자 \\
+\texttt{action\_\allowbreak{}type} & \texttt{text} & 불가 & 없음 & CLAIM/LOCK\_\allowbreak{}ACCOUNT/UNLOCK\_\allowbreak{}ACCOUNT/CLOSE \\
+\texttt{reason} & {\footnotesize\texttt{varchar(2000)}} & 불가 & 없음 & 공백 문자만으로 구성할 수 없는 사유. 최대 2,000문자 \\
+\texttt{created\_\allowbreak{}at} & \texttt{timestamptz} & 불가 & \texttt{pg\_\allowbreak{}catalog.\allowbreak{}clock\_\allowbreak{}timestamp()} & 행동 이력 저장 시각 \\
+\bottomrule
+\end{longtable}
+\textbf{검사 제약.}\par CHECK \texttt{action\_\allowbreak{}type IN ('CLAIM',\allowbreak{} 'LOCK\_\allowbreak{}ACCOUNT', 'UNLOCK\_\allowbreak{}ACCOUNT', 'CLOSE')} \par CHECK \texttt{reason \textasciitilde{} '[\textasciicircum{}[:space:]]'}; 공백·탭·개행만 있는 사유 거부

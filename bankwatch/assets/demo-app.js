@@ -586,7 +586,7 @@ boot().catch(connectionError).finally(() => { state.busy = false; });
 
 async function sampleInput(name) {
   if (state.actor?.role !== 'ADMIN') throw new Error('관리자 역할을 먼저 선택하세요.');
-  const response = await fetch('./source/samples/'+name);
+  const response = await fetch('../samples/'+name);
   if (!response.ok) throw new Error('샘플을 가져오지 못했습니다.');
   const body = new FormData();
   body.append('file', new File([await response.blob()], name, {type:'text/csv'}));
