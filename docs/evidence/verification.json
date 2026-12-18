@@ -146,6 +146,12 @@
     "completed": 10,
     "failures": 0,
     "errors": 0,
-    "skipped": 0
+    "skipped": 0,
+    "runtime_smoke": {
+      "postgresql_compose_schema_seed_grants": "passed",
+      "java_21_jar_operator_bootstrap": "passed",
+      "java_21_jar_http_admin_session": "passed",
+      "full_compose_image_build": "stopped during image extraction due to workspace disk space"
+    }
   }
 }
