@@ -153,5 +153,100 @@
       "java_21_jar_http_admin_session": "passed",
       "full_compose_image_build": "stopped during image extraction due to workspace disk space"
     }
+  },
+  "document_review": {
+    "postgres_integration": {
+      "finished_kst": "2026-12-19T01:02:39+09:00",
+      "command": "bash scripts/test-postgres.sh all",
+      "java": "21.0.13",
+      "postgresql": "16.16",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methods": [
+        "boundaryFixturesDoNotCreateCandidates",
+        "causeAndClosureAreIndependent",
+        "concurrentClaimAndStaleVersionHaveOneWinner",
+        "connectionTerminationRollsBackProtection",
+        "deadlockRetriesWholeProtectionWithoutMissingOrDuplicateChanges",
+        "historyFailureRollsBackEntireAction",
+        "missingCustomerRollsBackEarlierSuccessfulInsert",
+        "normalDetectionAndResponseMatchContract",
+        "partitionRoutingAndDirectConstraints",
+        "queryPlansComparePruningAndIndexOnIdenticalData"
+      ]
+    },
+    "test_01_http": {
+      "date": "2026-12-19T01:02:46+09:00",
+      "successful_operator_logins": 3,
+      "anonymous_log_list_status": 401,
+      "admin_detection_without_csrf_status": 403,
+      "admin_claim_status": 403,
+      "analyst_import_status": 403,
+      "analyst_unlock_status": 403
+    },
+    "test_10": {
+      "recorded_at_kst": "2026-12-19T01:02:35.262761715+09:00",
+      "synthetic_rows": 30000,
+      "matching_november_events": 100,
+      "samples": [
+        {
+          "label": "pruning_on_before_index",
+          "relations": [
+            "security_event_2026_11"
+          ],
+          "indexes_used": [
+            "security_event_2026_11_pkey"
+          ],
+          "actual_rows": 21,
+          "result_matches": true
+        },
+        {
+          "label": "pruning_off_before_index",
+          "relations": [
+            "security_event_2026_10",
+            "security_event_2026_11",
+            "security_event_2026_12"
+          ],
+          "indexes_used": [
+            "security_event_2026_10_pkey",
+            "security_event_2026_11_pkey",
+            "security_event_2026_12_pkey"
+          ],
+          "actual_rows": 21,
+          "result_matches": true
+        },
+        {
+          "label": "pruning_on_after_index",
+          "relations": [
+            "security_event_2026_11"
+          ],
+          "indexes_used": [
+            "security_event_2026_11_pkey"
+          ],
+          "actual_rows": 21,
+          "result_matches": true
+        }
+      ],
+      "candidate_index_removed": true
+    },
+    "test_11": {
+      "recorded_at_kst": "2026-12-19T01:02:31.847538384+09:00",
+      "sqlstate": "40P01",
+      "failed_transactions": 1,
+      "committed_operations": 2,
+      "final_versions": [
+        1,
+        1
+      ],
+      "duplicate_or_missing_history": 0,
+      "fixture_removed": true,
+      "non_retryable_statuses_verified": [
+        400,
+        403,
+        409
+      ]
+    }
   }
 }
