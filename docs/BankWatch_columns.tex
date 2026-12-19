@@ -1,7 +1,7 @@
 % Extracted from the v1.13 data dictionary. Included by BankWatch_report.tex.
 
 \subsubsection*{operator\_\allowbreak{}user}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.18\linewidth}>{\raggedright\arraybackslash}p{.155\linewidth}p{.07\linewidth}>{\raggedright\arraybackslash}p{.185\linewidth}>{\raggedright\arraybackslash}p{.29\linewidth}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.18\linewidth}>{\raggedright\arraybackslash}p{.161\linewidth}p{.07\linewidth}>{\raggedright\arraybackslash}p{.185\linewidth}>{\raggedright\arraybackslash}p{.29\linewidth}@{}}
 \toprule 컬럼 & 자료형 & NULL & 기본값 & 키·업무 의미 \\
 \midrule
 \endhead
@@ -16,7 +16,7 @@
 \textbf{검사 제약.} CHECK \texttt{role IN ('ADMIN', 'ANALYST')}
 
 \subsubsection*{customer\_\allowbreak{}account}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.18\linewidth}>{\raggedright\arraybackslash}p{.155\linewidth}p{.07\linewidth}>{\raggedright\arraybackslash}p{.185\linewidth}>{\raggedright\arraybackslash}p{.29\linewidth}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.18\linewidth}>{\raggedright\arraybackslash}p{.161\linewidth}p{.07\linewidth}>{\raggedright\arraybackslash}p{.185\linewidth}>{\raggedright\arraybackslash}p{.29\linewidth}@{}}
 \toprule 컬럼 & 자료형 & NULL & 기본값 & 키·업무 의미 \\
 \midrule
 \endhead
@@ -27,7 +27,7 @@
 \bottomrule
 \end{longtable}
 \subsubsection*{security\_\allowbreak{}event}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.18\linewidth}>{\raggedright\arraybackslash}p{.155\linewidth}p{.07\linewidth}>{\raggedright\arraybackslash}p{.185\linewidth}>{\raggedright\arraybackslash}p{.29\linewidth}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.18\linewidth}>{\raggedright\arraybackslash}p{.161\linewidth}p{.07\linewidth}>{\raggedright\arraybackslash}p{.185\linewidth}>{\raggedright\arraybackslash}p{.29\linewidth}@{}}
 \toprule 컬럼 & 자료형 & NULL & 기본값 & 키·업무 의미 \\
 \midrule
 \endhead
@@ -43,7 +43,7 @@
 \textbf{검사 제약.} CHECK \texttt{event\_\allowbreak{}id > 0} · CHECK \texttt{event\_\allowbreak{}type IN ('LOGIN\_\allowbreak{}FAILED', 'LOGIN\_\allowbreak{}SUCCESS')} · CHECK \texttt{(event\_\allowbreak{}type = 'LOGIN\_\allowbreak{}SUCCESS' AND\allowbreak{} is\_\allowbreak{}new\_\allowbreak{}device IS NOT NULL) OR (event\_\allowbreak{}type = 'LOGIN\_\allowbreak{}FAILED' AND\allowbreak{} is\_\allowbreak{}new\_\allowbreak{}device IS NULL)}
 
 \subsubsection*{detection\_\allowbreak{}rule}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.18\linewidth}>{\raggedright\arraybackslash}p{.155\linewidth}p{.07\linewidth}>{\raggedright\arraybackslash}p{.185\linewidth}>{\raggedright\arraybackslash}p{.29\linewidth}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.18\linewidth}>{\raggedright\arraybackslash}p{.161\linewidth}p{.07\linewidth}>{\raggedright\arraybackslash}p{.185\linewidth}>{\raggedright\arraybackslash}p{.29\linewidth}@{}}
 \toprule 컬럼 & 자료형 & NULL & 기본값 & 키·업무 의미 \\
 \midrule
 \endhead
@@ -54,9 +54,8 @@
 \texttt{threshold\_\allowbreak{}count} & \texttt{smallint} & 불가 & 없음 & 고정 정책 설명값 실패 5건 \\
 \bottomrule
 \end{longtable}
-\clearpage
 \subsubsection*{alert}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.18\linewidth}>{\raggedright\arraybackslash}p{.155\linewidth}p{.07\linewidth}>{\raggedright\arraybackslash}p{.185\linewidth}>{\raggedright\arraybackslash}p{.29\linewidth}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.18\linewidth}>{\raggedright\arraybackslash}p{.161\linewidth}p{.07\linewidth}>{\raggedright\arraybackslash}p{.185\linewidth}>{\raggedright\arraybackslash}p{.29\linewidth}@{}}
 \toprule 컬럼 & 자료형 & NULL & 기본값 & 키·업무 의미 \\
 \midrule
 \endhead
@@ -68,7 +67,7 @@
 \bottomrule
 \end{longtable}
 \subsubsection*{alert\_\allowbreak{}event}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.18\linewidth}>{\raggedright\arraybackslash}p{.155\linewidth}p{.07\linewidth}>{\raggedright\arraybackslash}p{.185\linewidth}>{\raggedright\arraybackslash}p{.29\linewidth}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.18\linewidth}>{\raggedright\arraybackslash}p{.161\linewidth}p{.07\linewidth}>{\raggedright\arraybackslash}p{.185\linewidth}>{\raggedright\arraybackslash}p{.29\linewidth}@{}}
 \toprule 컬럼 & 자료형 & NULL & 기본값 & 키·업무 의미 \\
 \midrule
 \endhead
@@ -81,7 +80,7 @@
 \textbf{검사 제약.} 부분 UNIQUE 인덱스 \texttt{(alert\_\allowbreak{}id) WHERE is\_\allowbreak{}anchor}; 경보당 true인 행 최대 1개
 
 \subsubsection*{incident}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.18\linewidth}>{\raggedright\arraybackslash}p{.155\linewidth}p{.07\linewidth}>{\raggedright\arraybackslash}p{.185\linewidth}>{\raggedright\arraybackslash}p{.29\linewidth}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.18\linewidth}>{\raggedright\arraybackslash}p{.161\linewidth}p{.07\linewidth}>{\raggedright\arraybackslash}p{.185\linewidth}>{\raggedright\arraybackslash}p{.29\linewidth}@{}}
 \toprule 컬럼 & 자료형 & NULL & 기본값 & 키·업무 의미 \\
 \midrule
 \endhead
@@ -97,7 +96,7 @@
 \textbf{검사 제약.} CHECK \texttt{version >= 0} · CHECK \texttt{(closed\_\allowbreak{}at IS NULL) = (resolution IS NULL)} · CHECK \texttt{closed\_\allowbreak{}at IS NULL OR\allowbreak{} closed\_\allowbreak{}at >= created\_\allowbreak{}at} · CHECK \texttt{resolution IS NULL OR resolution IN ('CONFIRMED', 'FALSE\_\allowbreak{}POSITIVE', 'INCONCLUSIVE')}
 
 \subsubsection*{incident\_\allowbreak{}history}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.18\linewidth}>{\raggedright\arraybackslash}p{.155\linewidth}p{.07\linewidth}>{\raggedright\arraybackslash}p{.185\linewidth}>{\raggedright\arraybackslash}p{.29\linewidth}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.18\linewidth}>{\raggedright\arraybackslash}p{.161\linewidth}p{.07\linewidth}>{\raggedright\arraybackslash}p{.185\linewidth}>{\raggedright\arraybackslash}p{.29\linewidth}@{}}
 \toprule 컬럼 & 자료형 & NULL & 기본값 & 키·업무 의미 \\
 \midrule
 \endhead

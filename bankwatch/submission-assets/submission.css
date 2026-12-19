@@ -62,7 +62,10 @@ code { font-size: .92em; }
 .review { margin-top: 15px; padding: 13px 16px; background: var(--wash); border-radius: 11px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 20px; color: var(--text); }
 .review a { font-weight: 710; }
 .review p { font-size: .92rem; }
-.evidence { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 13px; }
+.submission-group { margin-top: 22px; }
+.submission-group h3 { margin-bottom: 8px; }
+.submission-group h3 code { color: var(--teal); }
+.evidence { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 13px; }
 .proof { border-top: 3px solid #289486; padding: 14px 16px; background: var(--white); border-radius: 7px 7px 13px 13px; }
 .proof p { color: var(--muted); margin-top: 6px; font-size: .92rem; }
 .links { display: flex; flex-wrap: wrap; gap: 9px 18px; margin-block: 12px; font-size: .93rem; }

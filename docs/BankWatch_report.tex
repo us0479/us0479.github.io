@@ -1,62 +1,118 @@
-% Compile from the docs directory with XeLaTeX. Images and tables are in this repository.
+% !TEX program = xelatex
+% 데이터베이스체제 텀프로젝트 최종 보고서 / BankWatch
+% docs/에서 XeLaTeX로 두 번 컴파일한다. 표와 그림은 상대 경로를 사용한다.
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=21mm]{geometry}
-\usepackage{fontspec}
-\IfFontExistsTF{Noto Sans CJK KR}{\setmainfont{Noto Sans CJK KR}}{\setmainfont{UnBatang}}
+
+\usepackage{iftex}
+\ifXeTeX\else
+  \errmessage{Compile this report with XeLaTeX}
+  \csname @@end\endcsname
+\fi
+
+\IfFileExists{kotex.sty}{%
+  \usepackage[hangul]{kotex}
+  \IfFontExistsTF{Noto Serif CJK KR}{%
+    \setmainhangulfont{Noto Serif CJK KR}
+    \setsanshangulfont{Noto Sans CJK KR}
+    \setmonohangulfont{Noto Sans CJK KR}
+  }{}%
+}{%
+  \usepackage{fontspec}
+  \IfFontExistsTF{Noto Serif CJK KR}{%
+    \setmainfont{Noto Serif CJK KR}
+  }{\setmainfont{UnBatang}}
+  \XeTeXlinebreaklocale "ko"
+  \XeTeXlinebreakskip=0pt plus 1pt
+}
 \setmonofont{DejaVu Sans Mono}
-\XeTeXlinebreaklocale "ko"
-\XeTeXlinebreakskip=0pt plus 1pt
-\usepackage{booktabs,tabularx,longtable,array,graphicx,xcolor,enumitem,fancyvrb}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage[margin=25mm]{geometry}
+\usepackage{graphicx,booktabs,tabularx,longtable,array,xcolor,enumitem,float}
+\usepackage{fvextra}
 \usepackage{xurl}
 \usepackage[unicode,hidelinks]{hyperref}
-\hypersetup{pdftitle={BankWatch 데이터베이스체제 최종 보고서},pdfauthor={us0479}}
-\definecolor{navy}{HTML}{163248}
-\definecolor{wash}{HTML}{E8F3F0}
+\hypersetup{pdftitle={BankWatch 데이터베이스체제 텀프로젝트 최종 보고서},pdfauthor={us0479}}
+\fvset{frame=single,framesep=2mm,fontsize=\small,breaklines=true}
 \let\code\nolinkurl
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
 \emergencystretch=2em
-\renewcommand{\arraystretch}{1.22}
+\renewcommand{\arraystretch}{1.19}
 \setlist{nosep,leftmargin=19pt}
-\setcounter{tocdepth}{2}
-\title{\vspace{-1.1cm}\bfseries\color{navy} BankWatch 최종 보고서\\[4pt]\large 가상 모바일 금융 로그의 이상접속 탐지와 사건 대응}
-\author{BankWatch · 데이터베이스체제 · us0479}
-\date{2026년 12월 · 제출 문서 v1.13}
+\setcounter{tocdepth}{1}
+
+\title{데이터베이스체제 텀프로젝트 최종 보고서\\[6pt]\large BankWatch · 가상 모바일 금융 로그인 기록의 이상접속 탐지와 사건 대응}
+\author{BankWatch \quad us0479}
+\date{2026년 12월}
 
 \begin{document}
+\renewcommand{\contentsname}{목차}
+\renewcommand{\figurename}{그림}
+\renewcommand{\tablename}{표}
 \maketitle
+\tableofcontents
+\clearpage
 
 \section{개요}
-BankWatch는 가상 금융사 A의 로그인 이벤트를 받아 이상접속 후보를 찾고, 관제 담당자가 근거를 검토해 보호 조치 및 종료 판정을 기록하는 1인 웹 프로젝트다. 새 기기에서 성공한 로그인에는 정상적인 기기 교체도 포함된다. 같은 고객의 같은 고정 구간에 앞선 실패가 반복됐을 때 조사 후보로 삼고, 실제 판단에 쓰인 원본을 경보에 연결한다.
 
-\textbf{목적.} 한 교대에서 정한 판단을 다음 교대가 다시 확인할 수 있게 원본, 경보, 담당자, 상태와 이력을 같은 데이터 모델로 관리한다. 이미 상용 제품에서도 이상 로그인 탐지와 사건 조사를 제공한다. 이 과제는 고정 규칙을 직접 설계하고, 중복 탐지·동시 배정·중간 실패가 최종 업무 기록에 어떤 영향을 주는지 재현하는 데 초점을 둔다.
+\subsection{주제와 목적}
 
-\textbf{주요 기능.} 가상 CSV 등록과 조회·집계, R02 탐지와 원본 근거 조회, 사건 담당 배정, 가상 계정 보호·해제와 사건 종료, 변경 이력 조회를 제공한다.
+은행 앱을 쓰는 고객이 휴대폰을 교체하면 새 기기로 로그인한다. 계정 도용이 의심되는 경우에도 관제 화면에 비슷한 성공 기록이 나타날 수 있다. 제가 궁금했던 것은 \textbf{운영자가 어떤 기록을 더 보면 조사를 시작할 수 있으며, 다음 당직자가 그 판단을 어떻게 확인할 수 있는가}였다. 로그인 탐지와 경보 조사는 이미 상용 제품에 있다. 이번 과제에서는 관련 결정을 직접 데이터 모델로 옮겨, 입력에서 조치까지 어떤 데이터가 저장되고 실패할 때 무엇이 취소되는지 직접 설명하고 검증할 수 있는 관제 도구를 만들었다.
 
-\textbf{실행 환경.} Java 21, Spring Boot 4.1.2, PostgreSQL 16.16, Maven Wrapper 3.9.16, Spring JDBC, Thymeleaf를 사용한다. 가상 고객의 이벤트 발생 시각은 \code{timestamptz}로 저장하고 화면은 한국 표준시(KST)로 표시한다. 관리자 요청 이후에 서버가 PostgreSQL에서 사후 탐지한다.
+\textbf{대상 업무.} 국내 모바일 금융 서비스를 운영하는 가상 금융사 A의 보안관제실을 설정했다. 인증운영 파트에서 승인한 범위의 로그인 이벤트를 UTF-8 CSV로 전달한다고 가정한다. 총괄 관리자가 파일을 적재하고 R02 탐지를 실행하면, 당직 관제 담당자가 경보에서 근거 원본을 확인하고 사건을 맡는다. 보호·종료와 관리자 해제를 실제 수행한 운영자와 사유는 이력에서 확인할 수 있다. 계정 보호는 실습 데이터의 상태를 바꾸며, 경보는 조사 시작을 돕는 기록이다.
 
-\section{요구사항과 사용자 시나리오}
-\begin{tabularx}{\linewidth}{@{}l Y Y@{}}
-\toprule ID & 요구사항 & 확인 기준 \\
+\textbf{성공 기준.} 경보에서 대표 성공과 앞선 실패 원본을 재조회할 수 있어야 한다. 두 당직자가 동시에 같은 경보를 맡아도 담당자는 한 명이어야 한다. 잘못된 CSV 또는 보호 도중의 연결 중단이 발생하면 중간 상태만 남는 일이 없어야 한다. 이 기준은 명세의 TEST-03·04·06·08로 확인한다.
+
+\subsection{주요 기능}
+
+\begin{tabularx}{\linewidth}{@{}p{31mm} Y Y@{}}
+\toprule 구성 & 구현과 책임 & 대표 경로 \\
 \midrule
-REQ-01 & 운영자 인증과 역할 구분 & 로그인 세션의 역할에 맞춰 입력·조치 권한을 검사한다. \\
-REQ-02 & 인증 로그의 파일 단위 적재 & 동일 로그만 중복으로 집계하고 오류가 나면 이번 입력을 되돌린다. \\
-REQ-04 & R02 탐지와 대표 성공 선정 & 같은 고객·10분 안에서 선행 실패 5건 이상인 신규 기기 성공을 조사 후보로 정한다. \\
-REQ-05 & 동일 경보 보존 & 규칙·고객·구간 조합은 유일하며 반복 탐지에서 처음의 근거를 유지한다. \\
-REQ-06 & 담당자 한 명 배정 & 같은 미배정 경보가 동시에 요청돼도 사건은 한 건만 생긴다. \\
-REQ-07 & 사건 변경의 원자성 & 기대 버전과 담당자를 검사하고 상태 변경과 이력을 함께 남긴다. \\
-REQ-08 & 계정 보호와 원인 확인 & 관제 담당자가 보호하고 총괄 관리자가 원인 사건을 확인해 해제한다. \\
-REQ-09 & 원본·조치 이력 조회 & 대표 성공, 그 전에 발생한 실패, 실제 조치자를 조회할 수 있다. \\
-REQ-15 & 기간 탐색 및 비용 검토 & 복합 조건, 정렬·페이징·집계와 실제 실행 계획을 확인한다. \\
-REQ-16 & 경쟁·오류·장애의 일관성 & 잘못된 입력, 교착, DB 연결 중단에서 최종 행의 무결성을 검사한다. \\
+관제 웹 & 운영자 세션으로 CSV를 올리고, 접속 기록 목록·집계와 경보 근거를 확인하며, 사건을 처리한다. & \code{src/main/resources/static/app.js}, \code{templates/index.html} \\
+응용 서버 & 요청의 역할·시간·사유를 검증한다. 각 업무가 조회하고 변경할 범위를 정해 PostgreSQL에 실행한다. & \code{EventService}, \code{DetectionService}, \code{IncidentClaimService}, \code{IncidentActionService} \\
+PostgreSQL & 원본·경보·사건·조치의 관계를 보존한다. 고정 구간 집계, 관계 제약, 행 잠금과 트랜잭션을 집행한다. & \code{sql/schema.sql}, \code{sql/seed.sql}, \code{sql/grant_runtime.sql} \\
 \bottomrule
 \end{tabularx}
 
-\subsection{사용자와 시나리오}
-가상 금융사 A의 인증운영 파트가 승인된 로그 조회 범위의 CSV를 전달한다고 가정한다. 총괄 관리자(\code{admin})는 업로드·탐지·해제를, 당직 관제 담당자 A·B(\code{analyst_a}, \code{analyst_b})는 미배정 경보 확인과 담당 사건의 보호·종료를 맡는다. 가상 고객 C1001은 조사 대상이다.
+\subsection{실행 환경}
+
+\begin{tabularx}{\linewidth}{@{}p{38mm}Y@{}}
+\toprule 항목 & 내용 \\
+\midrule
+DBMS & PostgreSQL 16.16 \\
+언어와 버전 & Java 21 \\
+프레임워크와 라이브러리 & Spring Boot 4.1.2, Spring JDBC·Security, Thymeleaf, PostgreSQL JDBC, Apache Commons CSV. Maven Wrapper 3.9.16과 \code{pom.xml}로 의존성을 관리한다. \\
+실행 위치 & 로컬 또는 수업용 실습 환경의 Java 응용 서버와 PostgreSQL. 공식 재현 절차는 저장소 README에 있다. \\
+\bottomrule
+\end{tabularx}
+
+\code{timestamptz}로 이벤트의 발생 시각을 저장하고 화면은 한국 표준시(KST, UTC+9)로 표시한다. R02는 관리자가 지정한 기간 [시작, 종료)을 사후 분석한다.
+
+\textbf{관계형 DB를 선택한 이유.} 여러 운영자가 같은 원본을 읽고 경보·사건·보호 원인·이력을 함께 관리해야 했다. 키와 제약으로 원본 연결을 보존하고, 트랜잭션과 잠금으로 경쟁·실패 후의 상태를 검증했다. PostgreSQL의 윈도우 함수와 실행 계획으로 시간·고객 조건의 탐지·조회 과정도 재현할 수 있었다.
+
+\section{요구사항과 사용자 시나리오}
+\subsection{요구사항}
+
+요구사항 ID와 관련 기능은 명세의 Requirement·Feature 시트를 기준으로 한다. 기능에서 함수·질의로 이어지는 경로는 표~\ref{tab:trace}, 정상·예외의 관찰 결과는 제6장에 있다.
+
+\begin{tabularx}{\linewidth}{@{}l Y p{36mm}@{}}
+\toprule ID & 요구사항 & 관련 기능 \\
+\midrule
+REQ-01 & 운영자의 로그인과 역할을 확인하고 역할별로 요청을 통제한다. & FEAT-01 \\
+REQ-02 & CSV의 동일 행은 중복으로 처리하고 잘못된 입력은 파일 단위로 롤백한다. & FEAT-02 \\
+REQ-04 & 같은 고객과 고정 10분 구간에서 신규 기기 성공보다 앞선 실패 5건 이상을 조사 후보로 삼는다. & FEAT-04 \\
+REQ-05 & 같은 구간에서는 경보 한 건과 최초 근거를 유지한다. & FEAT-04 \\
+REQ-06 & 같은 미배정 경보의 동시 요청에서 사건 한 건과 배정 이력 한 건을 저장한다. & FEAT-06 \\
+REQ-07 & 담당자·조사 상태·기대 버전을 검사하고 사건 변경과 이력을 함께 남긴다. & FEAT-06 \\
+REQ-08 & 담당자가 보호를 설정하고 총괄 관리자가 원인 사건을 확인해 해제한다. & FEAT-06 \\
+REQ-09 & 경보의 대표 성공과 선행 실패 원본, 실제 조치 이력을 조회한다. & FEAT-04·06 \\
+REQ-15 & 기간·결과를 검색·집계하고, 페이지 이동과 실행 계획을 검증한다. & FEAT-02·04 \\
+REQ-16 & 입력 오류·경합·교착·DB 연결 중단 후 저장 상태를 검증한다. & FEAT-02·06 \\
+\bottomrule
+\end{tabularx}
+
+\subsection{사용자 시나리오}
+가상 금융사 A의 인증운영 파트가 승인된 로그 조회 범위의 CSV를 전달한다고 가정한다. 총괄 관리자(\code{admin})는 업로드·탐지·해제를, 당직 관제 담당자 A·B(\code{analyst_a}, \code{analyst_b})는 미배정 경보 확인과 담당 사건의 보호·종료를 맡는다. 가상 고객 C1001은 조사 대상이다. 인증운영 파트가 파일을 내보내는 절차는 외부 업무 가정이며, 아래 시나리오는 파일을 받은 뒤의 구현 동작을 설명한다.
 
 \begin{tabularx}{\linewidth}{@{}l Y Y@{}}
 \toprule 시나리오 & 업무 순서 & 완료 상태 \\
@@ -68,72 +124,106 @@ SC-04 실행 중단 & 전용 검증 세션에서 보호 처리의 이력 삽입 
 \bottomrule
 \end{tabularx}
 
-\subsection{유스케이스 다이어그램}
-\begin{center}
-\begin{tikzpicture}[x=1.0cm,y=1.0cm,>=Stealth,
-  actor/.style={draw=navy, rounded corners, fill=wash, align=center, font=\small, minimum width=27mm, minimum height=10mm},
-  uc/.style={ellipse, draw=navy, align=center, font=\small, minimum width=51mm, minimum height=9mm}]
-\node[actor] (a) at (-5.55,0) {보안관제 시스템\\총괄 관리자};
-\node[actor] (b) at (5.55,0) {당직 관제\\담당자 A·B};
-\node[uc] (login) at (0,2.3) {로그인 · 로그 및 경보 조회};
-\node[uc] (ingest) at (-.5,1.15) {CSV 입력 · R02 탐지};
-\node[uc] (release) at (-.5,-1.15) {원인 사건에서 보호 해제};
-\node[uc] (claim) at (.5,0) {경보 맡기 · 계정 보호};
-\node[uc] (close) at (.5,-2.3) {조사 종료 · 판정 기록};
-\draw[->,navy] (a)--(login); \draw[->,navy] (a)--(ingest); \draw[->,navy] (a)--(release);
-\draw[->,navy] (b)--(login); \draw[->,navy] (b)--(claim); \draw[->,navy] (b)--(close);
-\end{tikzpicture}
-\end{center}
 
-\subsection{시퀀스 다이어그램}
-\begin{center}
-\begin{tikzpicture}[x=1.0cm,y=.79cm,>=Stealth,head/.style={draw=navy,fill=wash,rounded corners,font=\small,minimum height=7mm}]
-\node[head] at (0,0) {총괄 관리자}; \node[head] at (4.4,0) {BankWatch 서버};
-\node[head] at (8.8,0) {PostgreSQL}; \node[head] at (13.2,0) {관제 담당자 A};
-\foreach \x in {0,4.4,8.8,13.2} { \draw[dashed,gray] (\x,-.45)--(\x,-9); }
-\draw[->] (0,-1)--node[above,font=\scriptsize]{CSV 업로드 · R02 요청}(4.4,-1);
-\draw[->] (4.4,-2)--node[above,font=\scriptsize]{원본 입력 · 경보+근거 저장}(8.8,-2);
-\draw[->] (13.2,-3)--node[above,font=\scriptsize]{경보·원본 근거 조회}(4.4,-3);
-\draw[->] (13.2,-4)--node[above,font=\scriptsize]{경보 맡기}(4.4,-4);
-\draw[->] (4.4,-5)--node[above,font=\scriptsize]{행 잠금 · 사건+배정 이력}(8.8,-5);
-\draw[->] (13.2,-6)--node[above,font=\scriptsize]{보호 · 종료 요청}(4.4,-6);
-\draw[->] (4.4,-7)--node[above,font=\scriptsize]{상태·버전+조치 이력}(8.8,-7);
-\draw[->] (0,-8)--node[above,font=\scriptsize]{원인 사건에서 해제}(4.4,-8);
-\draw[->] (4.4,-8.85)--node[above,font=\scriptsize]{보호 원인 해제+해제 이력}(8.8,-8.85);
-\end{tikzpicture}
-\end{center}
+\subsection{UML 다이어그램}
 
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.87\linewidth]{figures/bankwatch-use-cases.png}
+  \caption{총괄 관리자와 당직 관제 담당자의 유스케이스}
+  \label{fig:usecase}
+\end{figure}
+두 역할은 로그인과 조회를 공유한다. 관리자는 CSV 입력·탐지·해제, 당직 담당자는 사건 선점·보호·종료를 담당한다.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.75\linewidth]{figures/bankwatch-sc01-sequence.png}
+  \caption{SC-01의 사용자·응용 서버·PostgreSQL 간 처리 순서}
+  \label{fig:sequence}
+\end{figure}
+사건은 경보를 맡은 시점에 생긴다. 보호 해제 시 고객의 잠금 원인이 지워지고 사건에 저장한 종료 판정은 보존된다.
+
+\clearpage
 \section{데이터베이스 설계}
-\begin{center}
-\includegraphics[page=3,width=\linewidth]{BankWatch_erd.pdf}
-\end{center}
+\subsection{ERD}
+\begin{figure}[H]
+  \centering
+  \includegraphics[page=3,width=\linewidth]{BankWatch_erd.pdf}
+  \caption{BankWatch 논리 ERD와 F01--F10 참조 관계}
+  \label{fig:erd}
+\end{figure}
 스키마 \code{bankwatch}의 논리 테이블은 8개이며 참조 관계는 10개다. \code{security_event}의 월별 물리 파티션은 엔터티 수에 포함하지 않는다. 고객과 규칙은 경보의 키로 참조한다. 경보에서 원본으로 가는 \code{alert_event}는 연결 엔터티이며, 사건은 경보 한 건에 최대 한 건이다. 운영자와 사건·이력의 관계는 배정 책임과 실제 조치자를 구별한다.
 
-\subsection{컬럼·자료형·제약과 NULL}
-\begingroup
-\small
+\subsection{테이블 구성}
 {\small
+\renewcommand{\arraystretch}{1.10}
+\setlength{\tabcolsep}{5pt}
 \input{BankWatch_columns.tex}
 }
-\endgroup
 
-\textbf{정규화 근거.} 고객 식별자→고객명, 규칙 코드→정책 설정, 운영자 ID→계정·역할은 각각의 부모 테이블에 저장한다. 하나의 사건 테이블 안에 이름과 로그 값을 반복 저장할 때 발생할 수 있는 갱신 이상을 줄인다. 원본의 후보키는 (발생 시각, 이벤트 ID)이며 경보의 업무 후보키는 (규칙, 고객, 구간 시작)이다. 복합 키를 참조하고 사실을 엔터티에 분리하여 3NF를 지향했다. 대표 패턴을 보존하는 \code{alert_event.is_anchor}는 선택 결과를 기록하는 파생 속성이다. 부분 UNIQUE는 최대 한 건만 보장하므로 같은 고객·범위, 정확히 한 대표, 필요한 실패 수는 같은 저장 트랜잭션에서 다시 확인한다.
+\subsection{정규화}
 
-\section{질의와 인덱스}
-\begin{tabularx}{\linewidth}{@{}l Y Y@{}}
-\toprule 기능 & 주요 함수 & SQL 명세 범위 \\
+아래의 화살표는 한 행 안의 함수 종속을 뜻한다. 고객명, 규칙명, 운영자 표시명은 각각의 엔터티에서 결정된다. 이를 경보나 이력에 그대로 복사하면 예를 들어 이름을 바꿀 때 기존 경보 여러 행을 함께 변경해야 한다. 참조 관계로 분해하여 원래 값은 지정 엔터티에서 관리하고 조회할 때 조인한다.
+
+\begin{tabularx}{\linewidth}{@{}p{35mm} Y Y@{}}
+\toprule 엔터티 & 후보키 또는 대표 결정자 & 종속 데이터와 설계 근거 \\
 \midrule
-인증·역할 & \code{users()}, 서비스의 역할 확인 & QRY-01 \\
-CSV 적재 & \code{EventService.importCsv()} & QRY-02~04 \\
-로그·집계 & \code{EventQueryService.events()} & QRY-05~06 \\
-탐지·근거 저장 & \code{DetectionService.detect()} & QRY-07~10, QRY-23 \\
-경보와 상세 조회 & \code{AlertQueryService.alerts()}, \code{detail()} & QRY-11~12, QRY-22 \\
-사건 선점 & \code{IncidentClaimService.claim()} & QRY-13~16 \\
-보호·종료·해제 & \code{IncidentActionService.lock()}, \code{close()}, \code{unlock()} & QRY-14, QRY-16~21 \\
+운영자·고객 & \code{operator_id} 또는 \code{login_id}, \code{account_id} 또는 \code{customer_ref} & 계정·역할, 고객 표시명과 현재 보호 원인은 각 키에 속한다. 선택 FK인 보호 원인은 NULL이 가능하다. \\
+인증 원본 & \code{(occurred_at,event_id)} & 고객·기기·결과는 해당 이벤트에 속한다. 이벤트 번호만으로 원본의 유일성을 가정하지 않는다. \\
+규칙·경보 & \code{rule_id} 또는 \code{rule_code}, \code{alert_id} 또는 \code{(rule_id,account_id,bucket_start)} & 임계값은 규칙에 두고, 경보에는 발생한 규칙·고객·구간을 기록한다. \\
+사건·조치 이력 & \code{incident_id} 또는 \code{alert_id}, \code{history_id} & 사건은 담당자·종료 판정·버전을, 조치 이력은 실제 행위자·사유를 기록한다. \\
+경보 근거 & \code{(alert_id,event_occurred_at,event_id)} & 연결 테이블의 핵심은 경보와 원본의 연결이다. 대표 표시는 최초 선택을 기록하기 위한 설계 예외다. \\
 \bottomrule
 \end{tabularx}
 
-명세서의 \code{Query} 시트는 SQL 23개를 포함한다. 대표 조인은 경보 목록 QRY-11, 원본 근거 QRY-12, 조치 이력 QRY-22이며, 집계는 기간·결과별 발생 수 QRY-06과 저장 근거 검사 QRY-23이다. R02의 QRY-08은 \code{date_bin}으로 고정 10분을 구분하고, 다음 윈도우 표현으로 성공과 같은 시각의 행도 제외한다. 그 뒤 후보의 시간·이벤트 ID 순위를 계산한다.
+\textbf{3NF 근거와 예외.} 기본 테이블에서는 독립된 업무 사실을 후보키에 종속되도록 나눴다. 예를 들어 \code{incident}에는 고객명이나 규칙명이 없으므로 경보·고객·규칙의 키를 따라 조회한다. \code{alert_event.is_anchor}는 현재 R02의 근거 집합에서 성공 원본의 유형으로 유추할 수 있는 파생값이다. 대표 선택을 명시하고 부분 UNIQUE로 경보당 \textbf{최대 한 건}을 DB가 강제하도록 의도적으로 저장했다. \textbf{정확히 한 대표}가 해당 고객·구간에 속하고 선행 실패 수가 맞는지는 QRY-23이 같은 트랜잭션에서 검증한다.
+
+\textbf{상태와 도메인 제약.} F10의 NULL은 현재 보호 원인이 없음을 표현한다. 그 원인 사건이 같은 고객에 속하는지는 일반 FK로는 표현되지 않아 고객·사건 행을 잠근 뒤 서비스가 검사한다. 사건의 \code{closed_at}과 \code{resolution}은 동시에 NULL이거나 동시에 값이 있어야 한다. 따라서 \textbf{종료됨}과 \textbf{보호 잠금됨}을 동시에 조회할 수 있다. 가상 계정의 잠금을 풀어도 종료 판정은 보존된다.
+
+\subsection{무결성 제약조건}
+
+\code{sql/schema.sql}에서 원본을 가리키는 복합 FK와 대표 성공의 부분 UNIQUE를 발췌했다. 원본은 \code{(occurred_at,event_id)} 두 값으로 식별하므로 근거도 두 값을 같이 참조한다. 필수 PK·FK, 시간 구간별 경보 UNIQUE, NULL을 허용하는 잠금 원인, 종료 시각·판정의 CHECK를 각 테이블에 둔다.
+
+\begin{Verbatim}
+CONSTRAINT fk_alert_event_source
+    FOREIGN KEY (event_occurred_at, event_id)
+    REFERENCES bankwatch.security_event (occurred_at, event_id)
+    ON UPDATE NO ACTION ON DELETE NO ACTION
+
+CREATE UNIQUE INDEX uq_alert_event_anchor
+    ON bankwatch.alert_event (alert_id)
+    WHERE is_anchor;
+\end{Verbatim}
+
+\clearpage
+\section{질의와 인덱스}
+
+\subsection{기능--함수--질의 대응}
+\begin{table}[H]
+\centering
+\caption{명세의 기능·함수·질의 대응}
+\label{tab:trace}
+\small
+\begin{tabularx}{\linewidth}{@{}p{21mm}p{18mm}p{48mm}Y@{}}
+\toprule 기능 & 함수 & 질의 & 설명 \\
+\midrule
+FEAT-01 & FUNC-01 & QRY-01 & 운영자 인증 조회 \\
+FEAT-02 & FUNC-02 & QRY-01·02--04 & CSV 파일 적재 \\
+FEAT-02 & FUNC-03 & QRY-01·05·06 & 로그 목록과 집계 \\
+FEAT-04 & FUNC-04 & QRY-01·07--10·23 & R02 탐지·근거 저장·재검사 \\
+FEAT-04 & FUNC-05 & QRY-01·11 & 경보 목록 조회 \\
+FEAT-06 & FUNC-06 & QRY-01·13--16 & 사건 선점과 배정 이력 \\
+FEAT-06 & FUNC-07 & QRY-01·14·16--20 & 담당 사건에서 계정 보호 \\
+FEAT-06 & FUNC-08 & QRY-01·14·16--20 & 원인 사건에서 보호 해제 \\
+FEAT-06 & FUNC-09 & QRY-01·14·16--18·21 & 사건 종료·판정 저장 \\
+FEAT-04·06 & FUNC-10 & QRY-01·11·12·22 & 경보·근거·조치 이력 상세 조회 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{주요 질의}
+
+명세서의 \code{Query} 시트는 SQL 23개를 포함한다. 대표 조인은 경보 목록 QRY-11, 원본 근거 QRY-12, 조치 이력 QRY-22이며, 집계는 기간·결과별 발생 수 QRY-06과 저장 근거 검사 QRY-23이다. R02의 QRY-08은 \code{date_bin}으로 고정 10분을 구분한다. 아래 식의 \code{FILTER}는 실패만 세고 \code{EXCLUDE GROUP}은 성공과 같은 시각의 실패를 모두 제외한다. \code{row_number()}는 후보 안에서 발생 시각과 원본 ID 순서로 대표를 확정한다. C1001의 10:05(ID 6)와 10:07(ID 7)은 모두 앞선 실패 5건으로 후보가 되며, ID 6만 경보의 대표 근거로 저장한다. 서로 다른 고객이나 다른 10분 경계의 실패는 합산하지 않는다.
 
 \begin{Verbatim}[fontsize=\small]
 count(*) FILTER (WHERE event_type = 'LOGIN_FAILED') OVER (
@@ -150,7 +240,14 @@ ON CONFLICT (rule_id, account_id, bucket_start) DO NOTHING
 RETURNING alert_id
 \end{Verbatim}
 
-\textbf{인덱스와 실행 계획.} 발생 시각이 포함된 복합 PK와 키셋 정렬을 사용한다. 원본은 10~12월 KST의 월별 RANGE 파티션이다. PostgreSQL 16.16에서 월 10,000행씩 총 30,000행으로 동일 QRY-05와 바인딩을 사용했다. 11월 C1001 조건에서 결과 전체 100행 중 목록 20행과 다음 페이지 판단용 1행을 읽었다.
+경보 INSERT가 신규 ID를 반환한 경우에만 QRY-10으로 원본을 연결한다. QRY-23이 같은 고객·구간·대표·선행 실패 수를 다시 대조하고 불일치 시 경보와 근거 전체를 롤백한다.
+
+\clearpage
+\subsection{인덱스와 실행 계획}
+
+QRY-05는 시간·고객·결과를 좁혀 복합 키를 내림차순으로 정렬한다. QRY-06은 이어지는 구간·결과별 통계를 계산한다. 목록은 마지막 행의 복합 키를 다음 페이지의 커서로 보내지만, 집계에는 페이지 커서를 적용하지 않는다. 페이지에 쓰는 마지막 키는 발생 시각·이벤트 ID의 복합 값이다.
+
+\textbf{인덱스 설계.} 발생 시각이 포함된 복합 PK와 키셋 정렬을 사용한다. 원본은 10~12월 KST의 월별 RANGE 파티션이다. 파티션 포함 여부는 기간 경계로 정하고, 파티션 안의 정렬과 탐색에는 기존 PK 인덱스가 쓰인다.\cite{pg-partition} PostgreSQL 16.16에서 월 10,000행씩 총 30,000행으로 동일 QRY-05와 바인딩을 사용했다. 11월 C1001 조건에서 결과 전체 100행 중 목록 20행과 다음 페이지 판단용 1행을 읽었다.
 
 \begin{tabularx}{\linewidth}{@{}Y l r Y@{}}
 \toprule 비교 조건 & 계획의 파티션 & 실행(ms) & 경로와 결과 \\
@@ -161,9 +258,28 @@ RETURNING alert_id
 \bottomrule
 \end{tabularx}
 
-위 시간은 12월 15일 동일 환경에서 한 번씩 관찰한 실행 시간이다. 파티션 제외 효과는 접근 파티션 수로 확인했고 후보 인덱스의 개선 효과는 입증되지 않았다. 실제 비교 SQL, 바인딩, 실행 계획과 버퍼는 \texttt{evidence/qry05-explain.json}에 있다. SQL 인젝션 방지는 \code{NamedParameterJdbcTemplate}으로 값(시간·고객·사유 등)을 바인딩하고 쿼리 구조와 정렬 열을 코드의 고정 조건으로 제어하는 방식으로 적용했다.
+표의 실행 시간은 12월 15일에 저장한 EXPLAIN \code{FORMAT JSON}의 값이다. 같은 연결에서 먼저 수집한 TEXT 계획과는 별도 실행이므로 시간 수치가 다를 수 있다. JSON 계획의 공유 버퍼 hit는 각 44·46·44 블록이며 read는 모두 0이었다. 12월 19일 재검증에서도 계획의 파티션 수는 1개·3개·1개이고 반환 결과는 일치했다. 후보 \code{(account_id,occurred_at,event_id)} 인덱스는 실험 뒤 제거했다. 계획에서 불필요한 월 파티션이 제외됨을 확인했다. 해당 조건에서 후보 인덱스의 우위나 운영 처리량은 수치로 입증하지 않았다.
 
+EXPLAIN에서 11월 PK의 \code{Index Scan Backward}는 원본 2,100행을 내보냈고, \code{Nested Loop}의 고객 조인 필터가 2,079행을 제거해 \code{Limit}에는 21행이 도달했다. 파티션 제외를 끄면 계획에 세 월이 모두 나타났으나, LIMIT로 필요한 행을 채워 10월 노드에는 실행 횟수 0이 기록됐다. 따라서 \textbf{계획에 포함된 파티션 수와 실제 스캔된 행 수는 구분}한다. 이 사례는 반환된 21행이 스캔 전체를 뜻하지 않는 이유도 보여 준다. \href{https://us0479.github.io/docs/evidence/qry05-explain.json}{QRY-05 실행 계획 원자료}
+
+\subsection{SQL 인젝션 방지}
+
+조회 문자열의 구조는 서버 코드에 있다. 고객 ID·시간·상태·이력 사유처럼 요청에서 받은 값은 \code{NamedParameterJdbcTemplate}으로 이름이 붙은 파라미터에 바인딩한다. 검색 키와 이벤트 유형은 허용된 값만 받아들이고, 정렬 열 및 비교 연산자는 요청 값으로 치환하지 않는다. 접속 역할에는 업무에 필요한 테이블·컬럼 권한만 부여한다. 앱의 세션·CSRF 및 역할 검사는 이 DB 역할과 별도로 적용한다.
+
+로그 조회는 다음과 같이 프로그램에 고정한 SQL 구조와 검증한 조건을 조합하고 값은 별도의 바인딩 맵으로 전달한다. \code{EventQueryService.events()}의 목록 조회 발췌다.
+
+\begin{Verbatim}
+params.put("fetchLimit", filter.limit() + 1);
+var rows = db.rows(ITEMS + SOURCE + filter.where() + cursor
+        + " ORDER BY e.occurred_at DESC, e.event_id DESC LIMIT :fetchLimit",
+        params);
+\end{Verbatim}
+
+\clearpage
 \section{트랜잭션과 동시성}
+
+\subsection{트랜잭션 범위}
+
 \begin{tabularx}{\linewidth}{@{}l Y Y@{}}
 \toprule 업무 & 범위와 격리 수준 & 선택 이유와 경합 처리 \\
 \midrule
@@ -175,36 +291,312 @@ CSV 적재 & READ COMMITTED, 파일의 고객 확인과 신규 입력 전체 & �
 \bottomrule
 \end{tabularx}
 
-두 담당자가 같은 경보를 맡는 경우 \code{FOR UPDATE}로 순서를 정하고 사건과 배정 이력을 함께 저장한다. 이후 조치에서는 고객 행→사건 행 순서를 지킨다. 교착 \code{40P01}이나 직렬화 실패 \code{40001}은 이전 요청의 트랜잭션을 닫고 \code{Db.tx}가 새 트랜잭션 전체를 제한 횟수 내 재시도한다. DB 연결이 종료되는 상황의 반영 여부는 최신 상태를 다시 조회한다. 커밋 전에 연결이 종료된 검증에서는 보호 원인·버전·이력 전체가 이전 커밋으로 돌아왔다.
+\subsection{격리 수준}
 
-\section{테스트 결과}
-\subsection{실행 환경과 네 가지 재현}
-Java 21과 PostgreSQL 16.16의 전용 Docker DB에서 검증했다. 공개 제출본의 통합시험 10건은 12월 18일에 모두 통과했다. README의 \code{scripts/test-postgres.sh}는 실행별 새 DB와 임시 검증 역할을 구성해 네 상황을 각각 실행할 수 있다. 브라우저 정상·입력 오류·두 세션 기록은 12월 15일 실측이며, 연결 중단·교착 및 SQL 실행 계획은 PostgreSQL 통합시험으로 확인했다. 명세의 TEST 11행은 검증 항목이며 JUnit의 메서드 개수와 구분한다.
+\textbf{배정은 잠금 뒤 최신 커밋을 읽는다.} 두 요청이 당시의 미배정 화면을 봤다고 가정한다. A가 QRY-13의 경보 행 잠금을 얻으면 B는 기다린다. A는 QRY-14에서 미배정을 확인하고 사건·CLAIM 이력을 커밋한다. B는 잠금을 얻은 뒤 \textbf{별도의 QRY-14 문장}으로 조회하므로 READ COMMITTED에서 A의 사건을 볼 수 있다. B는 409를 반환하고 이력을 추가하지 않는다. \code{incident.alert_id}의 UNIQUE는 이 업무 코드 외부에서도 중복 사건을 제한한다. QRY-13은 \code{lock_alert_for_claim()}으로 해당 행만 잠근다. 일반 앱 역할에는 경보 갱신 권한이 없고, 이 함수에는 고정 검색 경로가 적용된다.\cite{pg-isolation}
 
-\begin{tabularx}{\linewidth}{@{}l Y Y l@{}}
-\toprule 시험 & 기대 결과 & 실제 결과 & 판정 \\
+\textbf{탐지와 요약은 같은 조회 시점을 보존한다.} 후보 계산 뒤 다른 세션이 원본을 추가하더라도, REPEATABLE READ 안에서 근거를 붙일 때 서로 다른 스냅샷의 자료를 섞지 않는다. 이벤트 목록과 집계도 한 응답 동안 같은 스냅샷으로 읽는다. 페이지를 새로 요청하면 다음 스냅샷을 열므로, 전체 페이지가 같은 시점의 고정 결과라는 보장은 없다.
+
+\subsection{갱신 손실 방지}
+
+ 보호·종료·해제는 고객 행, 사건 행 순서로 잠그고 최신 상태를 다시 읽는다. 동일 대상을 바꾸는 요청의 순서가 정해져도 오래된 화면의 의도가 유효한지는 별도 문제다. 요청의 기대 버전을 실제 버전과 비교하고 UPDATE 조건에도 넣는다. 현재 잠금 원인과 담당자·역할을 확인한 다음에만 이유를 기록한다. 다음은 버전 증가에 사용한 QRY-20의 핵심이다.
+
+\begin{Verbatim}[fontsize=\small]
+UPDATE bankwatch.incident
+SET version = version + 1
+WHERE incident_id = :incident AND version = :version
+RETURNING version, closed_at, resolution
+\end{Verbatim}
+
+\subsection{교착 상태 처리}
+
+업무 조치는 고객 행을 먼저, 사건 행을 다음에 잠가 경합 순서를 통일한다. \code{Db.tx()}는 SQLSTATE 40P01·40001을 만나면 현재 트랜잭션을 정리한 뒤 업무 전체를 새로 연다. 최초 시도 외 재시도는 최대 두 회다. TEST-11에서 실제 교착 40P01 이후 새 트랜잭션이 커밋되는 것을 확인했다. 40001 처리는 구현 분기이며 이 시험에서 별도로 발생시키지는 않았다.
+
+\subsection{실패 시 롤백}
+
+\begin{tabularx}{\linewidth}{@{}p{32mm} Y Y@{}}
+\toprule 실패 & 복구 방식 & 검증한 불변조건 \\
 \midrule
-TEST-01 & 역할·세션·CSRF 확인 & 운영자별 요청과 401/403 거절을 확인 & 통과 \\
-TEST-02 & 7건 최초 입력 및 중복 재입력 & 최초 신규 7건, 동일 재입력 신규 0건 & 통과 \\
-TEST-03 & 오류 행 앞 입력도 롤백 & 400, 기존 7건·신규 0건 & 통과 \\
-TEST-04 & 대표와 근거, 동일 범위 재탐지 & 후보 2·대표 ID 6·경보 1·근거 6, 재탐지 신규 0 & 통과 \\
-TEST-05 & 41행 경계 데이터에서 후보 0 & 실패 부족·기존 기기·동시각·구간 경계 제외 & 통과 \\
-TEST-06 & 동시 선점과 오래된 조치 제어 & 200/409, 사건·CLAIM 이력 각 1건, 옛 버전 409 & 통과 \\
-TEST-07 & 보호 상태와 조사 종료 분리 & \code{CLOSED/LOCKED} 후 \code{CLOSED/ACTIVE}, 이력 4건 & 통과 \\
-TEST-08 & 보호 처리 중단 시 원인·버전·이력 복원 & 종료 유발 후 이전 커밋을 재조회했고 새 요청에서 처리 성공 & 통과 \\
-TEST-09 & 파티션 라우팅·직접 제약·권한 & 월별 라우팅, 복합 FK와 CHECK 및 최소 권한 확인 & 통과 \\
-TEST-10 & 같은 질의로 인덱스·파티션 비교 & 1/3/1개 파티션, 동일 결과, 후보 추가 후 기존 PK 사용 & 통과 \\
-TEST-11 & 교착에서 업무 재시도 & 실제 \code{40P01}과 후속 트랜잭션 커밋 확인 & 통과 \\
+파일 두 번째 행 오류 & 첫 행 INSERT 뒤 미등록 고객을 확인하면 전체 파일의 업무 트랜잭션을 롤백한다. & 기존 원본 7건의 값은 그대로이고 이번 파일의 신규 저장은 0건이다. \\
+보호 도중의 DB 연결 중단 & 원인과 버전을 쓰고 이력을 저장하기 직전에 전용 테스트 연결을 종료한다. 커밋 전 변경을 취소한 뒤 다른 연결에서 조회한다. & 보호 원인 NULL, 버전 0, 배정 이력 한 건이 함께 복원된다. 새 보호 요청은 성공한다. \\
+이력 기록 실패 & 이력 INSERT의 행 수가 한 건이어야 한다. 예외 또는 CHECK 실패는 앞서 변경한 원인·버전·종료까지 함께 롤백한다. & 실패한 조치만 빠지고 앞서 커밋된 상태와 이력은 보존된다. \\
 \bottomrule
 \end{tabularx}
 
-세부 입력과 통과 범위는 \code{BankWatch_spec.xlsx}의 Test 시트와 \code{evidence/verification.json}을 참고한다.
+재시도 함수에는 DB 작업만 넣는다. 외부 알림처럼 중복될 수 있는 부수 효과를 재시도 내부에 넣으면 DB 롤백이 전송까지 되돌릴 수 없다. 또한 응답 유실로 커밋 결과가 불명확하면 사용자는 현재 상태를 다시 조회해야 한다. SC-04는 \textbf{커밋 전에} 업무 연결을 종료한 시험이다. 연결 중단과 업무 오류는 자동 재시도 대상에서 제외한다. 커밋 결과 불명확성이나 백업 복구는 후속 시험으로 남긴다.
 
+\clearpage
+\section{테스트 결과}
+
+\subsection{테스트 명세와 결과}
+
+\textbf{DDL 실측.} 독립된 빈 PostgreSQL 16.16 DB에 제출 SQL을 순서대로 적용했다. 논리 모델은 8테이블·44컬럼이다. 상위 선언을 기준으로 PK 8개, FK 10개, 테이블 UNIQUE 6개, CHECK 10개와 대표 부분 UNIQUE 인덱스 1개가 생성됐다. 월별 물리 파티션은 3개다. 시드를 두 번 적용해도 고객은 C1001~C1003 세 명이고 정책은 R02(600초·5건) 한 건이다. 운영자·로그 초기 행은 각각 0건이며, 운영자 등록과 로그 업로드는 앱의 별도 단계다.
+
+\begin{tabularx}{\linewidth}{@{}p{31mm} Y Y@{}}
+\toprule 실행 기록 & 사용한 환경과 절차 & 관찰 범위 \\
+\midrule
+12월 15일 & 격리 PostgreSQL과 Java 앱을 연결해 Chromium에서 역할별 세션으로 수행했다. & 브라우저 정상·동시 배정·입력 오류·종료 후 해제 결과와 초기 실행 계획을 기록했다. \\
+12월 19일 & Java 21.0.13 및 전용 PostgreSQL 16.16에서 \code{bash scripts/test-postgres.sh all}을 실행했다. 전체 통합시험 재검증 완료 시각은 01:34 KST다. & JUnit 통합시험 10건, 실패 0·오류 0·건너뜀 0. 직접 제약, 지연된 경쟁 요청, 실제 연결 종료, 교착과 실행 계획을 포함한다. \\
+12월 19일 & 별도 실제 앱에서 세 계정으로 HTTP 요청을 보냈다. & 로그인 3명 성공. 비로그인 조회 401. CSRF 누락, 관리자의 선점, 관제 담당자의 입력·해제는 각각 403이었다. \\
+\bottomrule
+\end{tabularx}
+
+명세의 11개 TEST ID는 검증 항목 번호다. 하나의 JUnit 메서드가 여러 항목에 대응하고, 동일 항목에 HTTP와 DB 증거가 함께 있을 수 있다. 다음 표에서 HTTP 결과는 실제 앱에서 확인한 경우에 표시한다.
+
+{\small
+\begin{longtable}{@{}p{.092\linewidth}p{.127\linewidth}p{.145\linewidth}p{.173\linewidth}p{.261\linewidth}p{.060\linewidth}@{}}
+\toprule ID & 요구사항 & 입력 & 기대 결과 & 실제 결과 & 통과 \\
+\midrule
+\endfirsthead
+\toprule ID & 요구사항 & 입력 & 기대 결과 & 실제 결과 & 통과 \\
+\midrule
+\endhead
+TEST-01 & REQ-01 & 운영자 3계정 및 권한 오류 & 세 운영자 세션과 비정상 접근 차단 & 세 운영자 로그인 성공. 미인증 401, CSRF 누락·역할 위반 403. & 통과 \\
+TEST-02 & REQ-02 & 정상 CSV, 2회 입력 & 최초 7건, 같은 파일 재입력은 신규 0 & 최초 (총 7, 신규 7, 중복 0), 재입력 (총 7, 신규 0, 중복 7). & 통과 \\
+TEST-03 & REQ-02·16 & 두 번째 행 미등록 고객 & 두 번째 행 오류 시 첫 신규 저장도 롤백 & HTTP 400. 첫 신규 INSERT 시도 후 롤백. 기존 원본 7건, 신규 0건. & 통과 \\
+TEST-04 & REQ-04·05·09 & C1001 10:00--10:10, 재탐지 & 최초 경보·근거 저장, 재탐지 중복 없음 & 후보 2건, 대표 ID 6, 경보 1건과 근거 6건, 재탐지 신규 0건. & 통과 \\
+TEST-05 & REQ-04 & 7개 경계 사례, 41행 & 경계 샘플 41행에서 후보·경보 0 & 41행 저장, 후보·경보·근거 모두 0건. 실패 부족·기존 기기·동시각 등의 경계를 포함한다. & 통과 \\
+TEST-06 & REQ-06·07·16 & A·B 동일 경보 및 구버전 & 경쟁의 배정·보호 각각 한 번, 구버전 거절 & 선점 결과 200/409, 사건·CLAIM 각각 한 건. 버전 0의 두 보호 요청 중 하나만 버전 1 저장. 구버전 조치 409. & 통과 \\
+TEST-07 & REQ-07·08·09 & 잠금·종료·관리자 해제 & 종료와 보호 분리, 원인 사건에서만 해제 & 종료·보호 잠금에서 종료·접근 가능으로 전환. 판정과 종료 시각을 유지하고, 잘못된 원인 해제는 409. 정상 이력 4건. & 통과 \\
+TEST-08 & REQ-07·08·16 & 보호 중 DB 연결 종료와 이력 오류 & 연결 종료·이력 오류에서 변경 전 상태 유지 & 연결 종료 후 원인 NULL·버전 0·기존 CLAIM 1건. 수동 새 요청에서 보호 성공. 이력 예외도 함께 롤백. & 통과 \\
+TEST-09 & REQ-15·16 & 월 경계, 제약 위반과 권한 & 월별 라우팅과 제약·권한 확인 & 경계 로그 6행이 월별 2행씩 배정됐다. 범위 밖 입력 롤백과 PK·FK·UNIQUE와 NULL·CHECK, 앱 권한 거절을 확인했다. & 통과 \\
+TEST-10 & REQ-15 & 합성 30,000행, 동일 QRY-05 & 동일 SQL·바인딩에서 조회 결과 동일 & 30,000행에서 대상 100행, fetch 21행. 계획상 파티션 1/3/1. 후보 인덱스 추가 후도 기존 PK 사용. & 통과 \\
+TEST-11 & REQ-16 & 독립 DB 연결 두 개의 교착 & 교착 뒤 업무 전체 재시도, 이력 이상 0 & 40P01을 1회 관찰했다. 새 트랜잭션에서 성공했고 두 사건 버전은 각각 1, 이력 누락·중복은 0건이었다. & 통과 \\
+\bottomrule
+\end{longtable}
+}
+
+재현 절차는 \code{README.md}에 있다. 테스트는 별도 PostgreSQL 컨테이너와 임시 역할에서 실행하며, 연결 중단·교착을 만드는 장치는 시험 데이터베이스에만 둔다. 상세 판정은 \href{https://us0479.github.io/docs/BankWatch_spec.xlsx}{기능 명세의 Test 시트}와 \href{https://us0479.github.io/docs/evidence/verification.json}{공개 검증 기록}에 있다.
+
+\clearpage
+\subsection{시연 상황별 결과}
+
+\paragraph{정상 실행과 결과 검증}
+가상 로그 7건을 올려 선행 실패 5건 뒤 신규 기기 성공 2건을 후보로 얻었다. 대표는 ID 6이며 경보 1건과 근거 6건이 남았다. 재탐지 신규는 0건이었다. 실제 관제 화면에서 담당자의 배정·보호·종료와 총괄 관리자의 해제 이력 4건을 확인했다. 종료 판정은 해제 뒤에도 유지됐다.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.81\linewidth]{figures/demo-normal.png}
+  \caption{SC-01 실제 관제 화면의 배정·보호·종료·해제 이력}
+  \label{fig:demo-normal}
+\end{figure}
+
+\paragraph{동시 트랜잭션}
+같은 미배정 경보를 이미 연 두 담당자가 별도 세션에서 요청했다. 실제 앱은 성공 HTTP 200과 배정 충돌 409를 반환했다. DB에서는 사건과 배정 이력이 각각 한 건이었다. 승자 두 화면의 동일 버전 보호 시험에서도 한 요청이 버전 1을 저장했다.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.98\linewidth]{figures/demo-concurrent.png}
+  \caption{SC-02에서 먼저 커밋한 담당자를 보여 주는 실제 앱의 충돌 응답}
+  \label{fig:demo}
+\end{figure}
+
+\clearpage
+\paragraph{잘못된 입력}
+첫 신규 행은 유효하고 두 번째 행에 미등록 고객이 있는 CSV를 올렸다. HTTP 400과 해당 행의 오류 메시지가 나타났다. 별도 DB 시험의 관찰 장치에서 첫 신규 INSERT를 확인했고, 실패 뒤에는 기존 7건과 신규 0건을 조회했다.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.57\linewidth]{figures/demo-invalid-input.png}
+  \caption{SC-03에서 미등록 고객이 있는 두 번째 행을 알리는 업로드 화면}
+  \label{fig:demo-invalid}
+\end{figure}
+
+\paragraph{실행 중 중단(롤백)}
+전용 PostgreSQL에서 고객 보호 원인과 버전 변경 직후, 이력 저장 전 업무 연결을 종료했다. 별도 연결에서 원인 NULL·버전 0·기존 배정 이력 한 건을 확인했다. 재요청에서 원인과 버전 1, 보호 이력이 저장됐다. 그림은 12월 19일 15:38 KST에 이 시험 한 건만 다시 실행한 콘솔 발췌다. 중단 메시지가 나온 뒤 JUnit이 롤백 검증을 통과했다.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.96\linewidth]{figures/demo-rollback.png}
+  \caption{SC-04 전용 PostgreSQL 연결 종료와 롤백 검증 로그}
+  \label{fig:demo-rollback}
+\end{figure}
+
+\clearpage
 \section{결론}
-가상의 인증 로그에서 경보를 만들고, 담당자 선점에서 계정 해제에 이르는 상태와 당시 근거를 재현하는 모델을 만들었다. 같은 입력에서 중복 경보를 막는 제약, 관리자가 보호를 해제하더라도 조사 종료 기록을 보존하는 상태 분리, 동시 요청에서 갱신 손실을 제한하는 방식을 구현했다.
 
-현재 입력은 가상 CSV 한 경로이고 규칙은 고정 R02 한 개다. 실제 금융 계정이나 운영 인증 서버와 연동하는 단계는 공개 실습 범위에 포함되지 않는다. 향후 작업으로 운영 로그의 개인정보 최소화, 검증된 신규 기기 판정과 지연 도착 이벤트 처리, 여러 규칙의 오탐 기준 및 장기간 파티션 관리, 더 큰 입력에서의 실행 계획과 부하 검증을 남긴다.
+\subsection{완성한 범위와 설계의 성과}
 
-\section*{부록 · 저장소와 시연}
-\href{https://github.com/us0479/us0479.github.io}{GitHub 공개 제출 저장소} \quad·\quad \href{https://us0479.github.io/}{프로젝트 홈페이지} \quad·\quad \href{https://us0479.github.io/bankwatch/downloads/v1.13/BankWatch_demo.mp4}{시연 동영상}
+C1001의 한 경보를 열면 대표 성공과 그보다 앞선 실패, 담당자, 잠금 원인, 종료 판정과 실제 조치자를 연결해서 볼 수 있다. 이를 업무 화면에서만 보여 주는 데 그치지 않고, DB에서 중복 경보가 저장되지 않는 이유와 경합·실패 시 실제 보존된 행을 검증했다. 특히 \textbf{경보는 탐지의 결과, 사건은 누군가 맡은 조사, 잠금 원인은 현재 접근을 제한하는 사유}라는 세 가지 사실을 분리해 각각의 업무 관계를 표현했다.
+
+\subsection{상용 서비스와 비교했을 때의 차별점}
+
+\begin{tabularx}{\linewidth}{@{}p{31mm} Y Y@{}}
+\toprule 비교 대상 & 공식 문서에서 확인한 기능 & BankWatch에서 직접 다룬 설계 \\
+\midrule
+Microsoft Entra ID Protection & 익숙하지 않은 로그인 속성 등을 탐지한다. 과거 이력과 IP·위치·기기 등 여러 신호를 활용한다.\cite{entra}
+& R02의 조건, 적용 구간, 임계값, 대표 성공 선택 순서를 SQL로 고정했다. 동일 시각·다른 고객·경계 시각이 왜 제외됐는지 가상 로그와 실행 결과로 따라갈 수 있다. \\
+Microsoft Sentinel & 사건에서 경보, 북마크, 엔터티 등 조사 맥락을 모아 보여 준다.\cite{sentinel}
+& 미배정 경보를 맡는 순간 사건과 첫 이력을 같이 커밋한다. 담당자 A와 B의 경쟁, 오래된 요청, 연결 중단이 어떤 DB 상태로 끝나는지를 소스·제약·시험으로 추적한다. \\
+Amazon Cognito & 인증 흐름에서 기기·위치 기반 위험 평가 및 적응형 인증을 지원한다. 사용자 풀 인증 이벤트를 내보내는 기능이 있으며 로그 전달은 최선형(best effort)이라고 설명한다.\cite{cognito,cognito-export}
+& 인증 로그 자동 연동은 이미 있는 기능이다. 제안하는 확장의 가치는 신호의 전달 방식 자체보다, 금융사 내부에서 \textbf{누락·중복·지연을 드러내고 무엇을 근거로 조치했는지 남기는 업무 계약}에 있다. \\
+\bottomrule
+\end{tabularx}
+
+이 비교는 제품 공개 기능과 본 프로젝트에서 검증한 구현 범위를 대상으로 한다. 자료에는 동일 데이터로 측정한 제품 간 정확도·처리량·보안성 비교가 없다. 제품 경쟁력으로 일반화할 수 있는 수치보다, 판단의 근거와 저장의 결과를 짧은 사례 하나에서 직접 검토할 수 있다는 점이 이 과제의 강점이다.
+
+\subsection{운영 적용 전 해결해야 할 한계}
+
+\begin{tabularx}{\linewidth}{@{}p{33mm} Y Y@{}}
+\toprule 현재 조건 & 실제 업무에서 생기는 문제 & 다음 검증 항목 \\
+\midrule
+수동 CSV 수집·사후 탐지 & 운영자가 내보내고 올릴 때까지 탐지가 지연된다. 파일 누락·재전달이 전체 인증 로그의 완전성을 보장하지 않는다. & 인증 서버와의 연동 후 발생~저장~경보 지연을 나눠 측정한다. 장애 뒤 원천 이벤트 수와 저장 수를 대조한다. \\
+가상 단일 규칙·신규 기기 입력 & 정상 기기 교체와 공용 환경의 오탐이 가능하다. 고정 10분 경계에 걸친 패턴이나 더 긴 간격의 실패는 포착이 제한된다. & 기존 고정 구간과 슬라이딩 구간을 같은 라벨 샘플에서 비교한다. 정상 변경·의심 사례별 정밀도와 재현율을 측정한다. \\
+실습 보호 상태 & 실제 휴대폰의 인증 세션을 해제하거나 계정 사용을 막는 인증 서버 연결은 현재 구현 범위 밖이다. & 인증 운영 담당자의 승인, 상태 동기화, 보호 취소, 피해 최소화 절차를 스테이징에서 시험한다. \\
+제한된 저장·시험 규모 & 저장 파티션은 2026년 10~12월 세 개다. 합성 30,000행의 단일 실행 계획으로 상시 처리량과 장기 보존 비용까지 판단할 수 없다. & 파티션 미리 생성·보존 기간 관리, 운영자 조회와 이벤트 적재가 겹치는 부하, 백업 복원 후 일관성을 시험한다. \\
+\bottomrule
+\end{tabularx}
+
+\subsection{제안 1 · 가상 금융사 A 모바일뱅킹의 인증 이벤트 연동}
+
+\textbf{왜 먼저 수집을 개선하는가.} 현재는 관리자가 CSV를 올리고 탐지 범위를 직접 선택한다. 따라서 파일에 기록이 빠졌는지, 같은 기록이 늦게 다시 들어왔는지, 늦은 입력이 이미 조사 중인 경보의 판단에 어떤 영향을 주는지 운영자가 분리해 확인하기 어렵다. 제출 이후에는 가상 금융사 A의 모바일뱅킹 인증 백엔드를 모사하는 서버를 만들고, 데이터가 생성된 순간부터 잘못된 상태를 복구하는 과정까지 단계별로 구현한다.
+
+\paragraph{1단계 · 이벤트 수집과 재처리}
+인증 서버에서 로그인 결과가 확정되면 가명 고객 ID, 성공·실패, 발생 시각, 기기 상태와 스키마 버전만 기록한다. 인증 감사 행과 전송 대기 행(outbox)을 한 트랜잭션으로 저장하고, 별도 작업자가 큐로 보낸다. BankWatch의 수신기는 인증된 서비스 출처를 확인한 뒤, 수신 원장과 원본 이벤트를 한 트랜잭션으로 적재한다. 저장이 커밋된 뒤 큐에 처리 완료를 알린다. 수신 원장의 \code{(source,event_id)}에 UNIQUE를 두고, 키와 내용이 같으면 같은 결과를 반환한다. 키가 같은데 내용이 다르면 원본을 보존하고 충돌 목록으로 보낸다. 월별 파티션의 원본 PK와 출처별 중복 확인을 각각 적용한다.\cite{cloudevents}
+
+첫 구현 결과물은 가상 이벤트 발행기, 수신 원장 DDL, 큐 소비자와 재생 명령이다. 운영 화면에는 마지막 성공 수신, 미처리 건수, 가장 오래 기다린 이벤트, 발행 원장과 수신 원장의 건수 차이를 보여 준다. 누락이 의심되는 기간에는 출처별 이벤트 ID를 대조해 다시 보낼 항목을 찾는다. 소비자를 중단한 뒤 동일 입력을 다시 보내도 원본 중복이 0건이고, 누락·내용 충돌이 같은 화면에서 각각 식별되면 다음 단계로 넘어간다. 기존 CSV 경로를 재생 기준으로 사용해 자동 수집 결과와 비교한다.
+
+\paragraph{2단계 · 늦은 이벤트와 규칙 이력}
+현재 R02는 고정 10분 경계에서 앞선 실패 수를 세며, 동일한 경보의 최초 근거를 보존한다. 예를 들어 마지막 실패가 늦게 도착하면 진행 중인 사건의 근거를 덮어쓰기보다, 어떤 판정이 언제 바뀔 수 있는지 다시 확인할 수 있어야 한다. 원본의 \code{occurred_at}과 수신기의 \code{received_at}을 구분한다. 발생 시각으로 구간을 계산하며, 구간을 닫는 시점과 허용할 지연 시간은 설정으로 관리한다. 닫힌 뒤에 들어온 데이터는 재검토 작업으로 보내고 기존 경보에 추가 근거 기록을 남긴다. 경보의 최초 스냅샷과 규칙 버전, 재검토 결과는 각각 조회할 수 있게 한다.
+
+로그 순서가 뒤바뀐 재생과 정상 휴대폰 교체 등 경계 입력을 추가한다. 기존 고정 구간과 슬라이딩 구간을 같은 평가 데이터에서 병행 실행해 누락·오탐이 어느 상황에서 달라지는지 검토한다. 수신 지연과 탐지 지연을 따로 기록하고 p95를 측정한다. 설정을 바꾸기 전후의 데이터·규칙 버전·근거 차이를 같은 명령으로 비교할 수 있어야 업무 규칙 변경을 승인한다.
+
+\paragraph{3단계 · 보호 요청과 실제 적용 내역}
+현재 보호 잠금은 가상 고객의 DB 상태다. 인증 서버로 보호 명령을 보내는 단계에서는 응답이 늦거나 해제와 보호 요청이 엇갈릴 수 있다. 사건에서 생성한 명령에 고유 요청 ID와 기대 버전을 붙인다. 검토자와 승인자의 기록을 보존한 뒤 승인된 요청만 인증 서버에 보내고, 같은 요청 ID는 한 번만 반영하도록 양쪽에서 확인한다. 화면은 요청, 승인, 송신, 적용 확인, 확인 대기, 실패 상태를 구분한다. 결과가 오지 않으면 같은 명령을 즉시 반복하기 전에 인증 서버의 상태를 조회한다. 해제에도 원인 사건·승인 사유·적용 결과를 연결한다.
+
+스테이징에서 승인 누락, 응답 유실, 해제와 늦은 성공 응답의 경합을 재현해 승인 없는 적용이 0건이고 최종 표시가 인증 서버 상태와 일치하는지 검사한다. 외부 명령 송신을 끄면 탐지·조사는 계속할 수 있게 한다. 운영 전에는 월 파티션을 미리 만드는 작업, 보존 기간이 지난 데이터의 정리, 필요한 감사 이력의 접근 제어, 빈 DB로의 백업 복원 절차를 추가한다. 복원 후 사건·근거·조치 기록과 외부 명령 상태를 원천과 대조한다.
+
+\subsection{제안 2 · AI가 보조하는 금융 관제}
+
+\textbf{왜 요약부터 시작하는가.} 현재 경보 화면에서 원본 로그·이력·현재 상태를 각각 읽어야 하므로 교대자가 핵심 판단과 미확인 사항을 다시 정리해야 한다. 처음 추가할 기능은 사건 상세 화면의 \textbf{근거가 연결된 조사 요약}이다. R02는 탐지 기준으로 계속 쓰고, AI 요약은 대표 성공 시각, 선행 실패 수, 현재 담당자, 최근 조치, 추가 확인이 필요한 항목을 보여 준다.
+
+서버가 로그인한 담당자의 조회 권한을 확인한 뒤, 해당 사건의 근거와 조치 이력 중 필요한 필드만 모델에 전달한다. 요약의 각 문장은 근거 ID를 반환하도록 형식을 정한다. 서비스가 ID의 사건 소속과 숫자·시각 등 주요 값의 일치를 검증하고, 화면에서 해당 원본을 바로 열 수 있게 한다. 값이나 권한 검사를 통과하지 못하거나 응답 시간이 초과되면 규칙 기반 요약 또는 원래 조사 화면을 표시한다. 운영자 메모는 인용할 데이터로 다루고 모델 계정에는 DB 변경과 보호 명령 권한을 주지 않는다. 입력에 인증 비밀값은 포함하지 않는다.\cite{nist-ai,owasp}
+
+초기 결과물은 읽기 전용 요약 API, 근거 클릭 UI, 모델·프롬프트 버전과 입력 근거 ID의 감사 이력이다. 평가표에는 근거에 없는 사실, 다른 고객의 행 참조, 잘못 인용한 숫자·시각, 장애 시 정상 업무 유지 여부를 기록한다. 권한 밖 접근과 모델에서 시작된 보호·해제 실행은 0건이어야 한다. 같은 사건 묶음을 사람이 먼저 조사하고 보조 화면을 켜서 다시 비교해 원본 확인 정확도와 조사 시간의 변화를 본다. 계정 보호는 1안의 승인 절차를 거친다.
+
+사용자 인증 쪽의 후속 과제로 피싱 저항성 WebAuthn 기반 패스키와 의심 상황의 추가 인증을 검토한다.\cite{nist-auth} 위험 점수 모델은 가상 평가 데이터에서 R02와 병행해 정상 기기 교체의 오탐과 라벨이 붙은 의심 사례의 정밀도·재현율을 먼저 비교한다. 평가 데이터나 확인된 결과가 부족하면 요약과 근거 조회만 운영한다.
+
+\subsection{릴리스 순서와 완료 기준}
+
+\begin{tabularx}{\linewidth}{@{}p{27mm} Y Y@{}}
+\toprule 순서 & 저장소에 남길 결과물 & 배포 범위를 넓히는 기준 \\
+\midrule
+수집 연동 & 발행기·수신기, 새 DDL, 재생 명령, 누락·충돌 조회 화면 & CSV와 자동 입력에서 같은 경보·근거를 재현한다. 재전송 후 중복이 0건이며 누락 대조가 가능하다. \\
+규칙·재검토 & 규칙 버전, 늦은 이벤트 처리 작업, 최초·추가 근거 화면 & 변경 전후를 같은 이벤트에서 비교한다. 첫 조사에 사용된 근거를 보존하고 재검토 경로를 설명할 수 있다. \\
+보호 연동 & 승인·적용 상태 화면, 멱등 명령, 복원·대조 절차 & 스테이징에서 승인·해제·응답 유실을 통과하고 담당자가 송신을 중단하거나 적용 결과를 다시 조회할 수 있다. \\
+AI 요약 & 읽기 전용 API, 근거 링크, 경계 사례 평가표, 기능 끄기 옵션 & 요약 검증 실패가 기존 관제를 막지 않고, 사람이 원본을 열어 출력의 정확성을 확인할 수 있다. \\
+\bottomrule
+\end{tabularx}
+
+각 단계는 이슈에 기능 범위와 완료 조건을 적고 설계 변경·마이그레이션·시험·시연을 함께 기록한다. 운영 투입 전에는 대상 인증 시스템과 데이터 사용·보존 정책에 대한 승인이 필요하다. 공개 포트폴리오에서 재현하는 버전은 가상 로그와 스테이징 시나리오를 사용한다.
+
+\clearpage
+\appendix
+\section{저장소와 시연 동영상}
+
+\begin{itemize}
+  \item 제출 저장소 \url{https://github.com/us0479/us0479.github.io}
+  \item 시연 동영상 \url{https://www.youtube.com/watch?v=8-KFl6t7mw4}
+\end{itemize}
+
+저장소에서 \code{docs/}의 시나리오·ERD·명세를 읽고, 루트 \code{README.md}에 있는 순서대로 DB와 앱을 준비한다. 발표 슬라이드는 \code{slides/BankWatch_presentation.pdf}에서 볼 수 있다. 이 보고서를 다시 컴파일할 때 필요한 표와 그림도 같은 저장소에 있다.
+
+\begin{Verbatim}[fontsize=\small]
+cd docs
+xelatex -interaction=nonstopmode -halt-on-error BankWatch_report.tex
+xelatex -interaction=nonstopmode -halt-on-error BankWatch_report.tex
+\end{Verbatim}
+
+\textbf{보고서에 포함된 파일.} \code{BankWatch_columns.tex}는 테이블별 컬럼 표, \code{BankWatch_erd.pdf}는 전체 ERD의 원본이다. 두 시나리오 그림은 \code{figures/}의 \code{bankwatch-use-cases.png}, \code{bankwatch-sc01-sequence.png}다. 시연 그림 네 장도 그림 디렉터리의 \code{demo-*.png}다. XeLaTeX와 한글 글꼴(Noto Serif CJK KR 또는 UnBatang), DejaVu Sans Mono를 사용한다.
+
+\section{요구사항별 채점 근거 위치}
+
+\begin{tabularx}{\linewidth}{@{}p{33mm} Y Y@{}}
+\toprule 검토할 설계 & 구현을 읽는 출발점 & 검증과 해석 \\
+\midrule
+무결성과 정규화 & \code{sql/schema.sql}, 표 \ref{tab:trace}의 QRY-09·10·23, ERD의 F01~F10 & TEST-04·09. DB가 강제한 제약과 서비스가 검증한 업무 규칙을 구별한다. \\
+실패 원자성 & \code{EventService.importCsv()}, \code{IncidentActionService.act()}, \code{Db.tx()} & SC-03·04와 TEST-03·08. 요청 메시지와 별개로 실패 전후 저장 값이 일치하는지를 본다. \\
+동시성과 복구 & \code{IncidentClaimService.claim()}, QRY-13·14·17~21 & TEST-06·11. 잠금 대기 뒤 재조회, 버전 검사, 교착 전체 재시도를 비교한다. \\
+쿼리 선택과 근거 & \code{DetectionService.detect()}, \code{EventQueryService.events()}, QRY-05·08 & TEST-04·05·10. 41행 경계 입력과 30,000행 비교의 목적과 범위가 서로 다르다. \\
+업무 범위와 접근 통제 & 시나리오 SC-01~04, \code{SecurityConfig.java}, \code{sql/grant_runtime.sql} & TEST-01·07·09. 역할, 담당자, 보호 원인을 DB에서 어떻게 조회하고 유지하는지 확인한다. \\
+재현과 변경 이력 & \code{README.md}, \code{scripts/test-postgres.sh}, \code{docs/CHANGELOG.md} & 같은 실행 명령으로 결과를 재현하고, 각 버전에서 무엇을 보완했는지 확인한다. \\
+\bottomrule
+\end{tabularx}
+
+이 표는 평가자가 코드와 검증 근거를 찾도록 만든 안내다. 수업의 실제 배점은 교수님의 평가 기준에 따른다.
+
+\section{개발 과정과 AI 활용}
+
+\begin{tabularx}{\linewidth}{@{}p{29mm} Y Y@{}}
+\toprule 버전 & 주요 결정과 확인 작업 & 남은 산출물 \\
+\midrule
+v1.0 \textasciitilde{} v1.3 & 모바일 금융의 로그인 사건 조사로 범위를 정하고 데이터의 키, 근거 관계와 상태를 설명할 모델을 정의했다. & 요구사항·시나리오와 초기 ERD, 논리 8개 엔터티·44개 컬럼의 대조 기록 \\
+v1.4 \textasciitilde{} v1.10 & 정상 처리 외에 두 담당자의 경합, 이전 버전 사용, 잘못된 입력과 연결 중단의 결과를 Windows 및 별도 PostgreSQL에서 대조했다. & 코드·문서 버전별 검토 기록, 초기 검증 증적과 재현용 샘플 \\
+v1.11 \textasciitilde{} v1.12 & 수업 피드백에 맞춰 인증운영 파트와 관리자·당직 관제 담당자의 책임을 명시하고, 고정 시간과 원본 근거의 경계 사례를 설명했다. & 개정 시나리오, 역할이 드러나는 ERD 안내, 브라우저 시연 결과 \\
+v1.13 및 제출 점검 & 학습 목표와 상용 서비스 비교를 정리하고, 현 공개 소스에서 PostgreSQL 통합시험과 세션·권한 HTTP 시험을 다시 확인했다. & 23개 질의 명세, 시험 결과 11행, 보고서와 검증 기록 \\
+\bottomrule
+\end{tabularx}
+
+\textbf{AI 활용.} Codex와 Claude를 활용해 모델과 관계 제약을 대조하고, 시험 재현 절차·예외 조건을 점검하며, 제출 문서와 발표자료를 정리했다. 가상 금융 관제로 주제를 좁힌 이유, 수업 서버에서 재현한 업무 흐름과 발표 피드백을 개발 기록에 반영했다. 근거는 \href{https://github.com/us0479/us0479.github.io/blob/main/docs/CHANGELOG.md}{버전별 변경 이력}과 시험 실행 시각, 소스 및 명세의 대응 관계에서 확인할 수 있다.
+
+\clearpage
+\section{포트폴리오와 면접 준비}
+
+\subsection{취업 포트폴리오로 보여 줄 내용}
+
+새 휴대폰 로그인이라는 평범한 기록에서 어떤 조건이면 조사가 필요한지, 또 교대자가 그 결정의 근거를 되짚을 수 있는지 궁금해 이 프로젝트를 시작했다. 그래서 탐지 한 건을 화면에 띄우는 것에서 더 나아가, 원본·경보·사건·잠금 원인·이력을 서로 연결하고 여러 운영자가 접근할 때도 각 기록이 같은 사실을 가리키는지 시험했다. 로그인 이벤트를 받는 시스템과 조사 결정을 내리는 시스템 사이에서 데이터 정합성을 지키는 경험으로 포트폴리오에 활용할 수 있다.
+
+저장소에서는 아래 순서로 보여 준다. 발표용 화면과 구현 파일을 같은 사례로 연결하면 검토자가 프로그램 동작과 제가 내린 설계 결정을 함께 볼 수 있다.
+
+\begin{tabularx}{\linewidth}{@{}p{32mm}Y Y@{}}
+\toprule 검토 흐름 & 보여 줄 자료 & 설명할 내용 \\
+\midrule
+문제와 역할 & \code{README.md}, 시나리오, 시연 동영상 & 가상 모바일 금융에서 신규 기기 로그인과 조사 시작을 구분한 이유, 관리자·당직 담당자의 역할 \\
+설계와 코드 & ERD, \code{sql/schema.sql}, 탐지·사건 서비스 & 경보의 유일성, 실제 로그인 근거 연결, 사건 종료와 계정 접근의 독립 상태 \\
+검증 근거 & TEST-04·06·08·10, 시연 캡처·실행 기록 & 대표 근거 6건, 배정 이력 1건, 중단 시 복원, 실행 계획 비교를 각각 확인한 방법 \\
+개발과 확장 & \code{docs/CHANGELOG.md}, 제7장의 단계별 완료 조건 & 피드백을 반영한 버전, 분석한 한계, 제출 이후 같은 입력으로 발전을 검증하는 과정 \\
+\bottomrule
+\end{tabularx}
+
+시연은 C1001에 정상 로그 7건을 입력해 근거와 조치 이력을 확인하는 흐름으로 시작한다. 이어서 동시 선점(TEST-06)과 보호 중 연결 종료(TEST-08)를 보여 주면 경합과 실패 후 상태를 재현할 수 있다. 면접 자료에는 제가 설명할 수 있는 설계 결정과 해당 소스·시험을 연결하고, 가상 실습에서 얻은 수치와 이후에 측정할 운영 지표의 범위를 표시한다.
+
+\subsection{면접관 관점의 예상 질문과 답변}
+
+\paragraph{Q1. 상용 탐지 도구도 있는데 왜 직접 만들었나요?}
+\textbf{답변.} 새 기기 로그인은 정상적인 휴대폰 교체에서도 생깁니다. 금융 앱에서 이 기록만 보고 보호를 걸면 실제 고객의 접근이 제한될 수 있어서, 관제 담당자가 어떤 근거로 조사를 시작하고 조치를 승인하는지 따라가 보고 싶었습니다. 정책이 고정된 R02를 직접 정의하고, 경보가 생성되는 기준과 실제 조치 이력이 한 사례에서 이어지게 설계했습니다. 관심사는 탐지와 대응 과정에 쓰인 데이터와 책임을 어떻게 보존하느냐였습니다. 상용 제품과의 검토 범위와 제약은 제7장의 비교표에서 설명했습니다.
+
+\paragraph{Q2. R02가 잘못 켜지거나 꺼지는 경계는 무엇이며 어떻게 확인했나요?}
+\textbf{답변.} 같은 고객·고정 10분 안에서 성공 시각보다 빠른 실패만 셉니다. 기존 기기 성공이나 성공과 같은 시각의 실패는 제외합니다. 정상 샘플은 후보 2건 중 ID 6이 대표이고, 경계 샘플 41행의 7가지 경우에서는 후보·경보·근거가 모두 0건이었습니다. 두 구간을 넘는 실패가 합쳐지지 않는 한계는 있습니다. 규칙을 바꿀 때는 기존 사례와 경계 사례를 같은 입력으로 재생해 어떤 경보가 늘어나는지 확인하겠습니다.\\
+\textbf{근거.} QRY-08·23, TEST-04·05.
+
+\paragraph{Q3. 배정 중복과 오래된 화면의 갱신 손실은 어떻게 따로 막았나요?}
+\textbf{답변.} 배정에서는 경보 행을 잠근 뒤 READ COMMITTED에서 새 SELECT로 사건을 읽습니다. 먼저 커밋한 요청의 사건을 두 번째 요청이 확인하면 409로 끝내고, UNIQUE는 최종 DB 제약으로 한 사건만 허용합니다. 이미 맡은 사건을 변경할 때는 고객과 사건을 정해진 순서로 잠그고, 화면이 보낸 기대 버전을 UPDATE 조건에도 넣습니다. 그 사이 상태가 바뀌었다면 버전이 맞지 않아 추가 이력 없이 거부합니다.\\
+\textbf{근거.} QRY-13·14·17--21, TEST-06.
+
+\paragraph{Q4. 화면이 오류여도 데이터가 깨지지 않았다고 어떻게 입증했나요?}
+\textbf{답변.} CSV의 둘째 행에서 오류를 내기 전에 첫 신규 INSERT가 실행된 사실을 확인했습니다. 오류 뒤 조회에서 기존 7건과 신규 0건으로 되돌아왔습니다. 보호 처리 중단 시험에서는 원인과 버전이 바뀐 뒤 이력 INSERT 전에 DB 연결을 종료했습니다. 다른 연결에서 원인 NULL·버전 0·기존 배정 이력 1건을 확인하고, 새 요청으로 보호가 성공하는 것까지 검증했습니다.\\
+\textbf{근거.} TEST-03·08, 시연 결과와 전용 PostgreSQL 시험 로그.
+
+\paragraph{Q5. 실행 계획을 봤는데 인덱스를 더 만들지 않은 이유가 있나요?}
+\textbf{답변.} 30,000행에 동일 QRY-05와 바인딩을 적용했을 때 파티션 제외 여부가 계획의 월 범위를 바꾸었습니다. 후보 복합 인덱스를 추가한 뒤에도 기존 PK가 선택됐으므로 시험 인덱스를 제거했습니다. 계획에 포함된 파티션과 실제 실행된 노드, 인덱스가 반환한 행과 최종 21행을 구별했습니다. 사용량이 늘면 쓰기와 조회가 겹치는 부하에서 다시 측정해 인덱스를 결정하겠습니다.\\
+\textbf{근거.} TEST-10, EXPLAIN 원자료.
+
+\paragraph{Q6. 입사 후 이 프로젝트를 이어간다면 구현 순서를 어떻게 정하겠나요?}
+\textbf{답변.} 먼저 인증 서버의 이벤트가 빠짐없이 들어오는지 확인할 수집 원장을 만들겠습니다. 중복이나 누락을 알 수 없으면 탐지 결과를 평가할 기준이 없기 때문입니다. 다음은 늦은 로그를 근거 이력에 추가하는 기능과 승인된 보호 명령의 상태 확인입니다. AI는 사건 근거를 인용하는 읽기 전용 요약부터 붙여, 판단 시간을 줄이는지와 원본 확인 정확도를 평가하겠습니다.\\
+\textbf{근거.} 제7장의 수집·재검토·보호 연동·AI 제안과 단계별 완료 조건.
+
+
+\renewcommand{\refname}{참고 자료}
+\begin{thebibliography}{10}
+\bibitem{entra} Microsoft Learn. \href{https://learn.microsoft.com/en-us/entra/id-protection/concept-identity-protection-risks}{Microsoft Entra ID Protection의 Risk detections와 Unfamiliar sign-in properties}.
+\bibitem{sentinel} Microsoft Learn. \href{https://learn.microsoft.com/en-us/azure/sentinel/investigate-incidents}{Investigate Microsoft Sentinel incidents}.
+\bibitem{cognito} AWS. \href{https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pool-settings-threat-protection.html}{Advanced security with threat protection}.
+\bibitem{cognito-export} AWS. \href{https://docs.aws.amazon.com/cognito/latest/developerguide/exporting-quotas-and-usage.html}{Exporting logs from Amazon Cognito user pools}.
+\bibitem{cloudevents} CloudEvents. \href{https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md}{CloudEvents Specification v1.0.2, source와 id}.
+\bibitem{nist-auth} NIST SP 800-63B-4. \href{https://pages.nist.gov/800-63-4/sp800-63b.html}{Digital Identity Guidelines: Authentication and Authenticator Management}.
+\bibitem{nist-ai} NIST AI 600-1. \href{https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence}{Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile}.
+\bibitem{owasp} OWASP Gen AI Security Project. \href{https://genai.owasp.org/llmrisk/llm01-prompt-injection/}{LLM01:2025 Prompt Injection}.
+\bibitem{pg-isolation} PostgreSQL 16 Documentation. \href{https://www.postgresql.org/docs/16/transaction-iso.html}{Transaction Isolation}.
+\bibitem{pg-partition} PostgreSQL 16 Documentation. \href{https://www.postgresql.org/docs/16/ddl-partitioning.html}{Table Partitioning}.
+\end{thebibliography}
 \end{document}

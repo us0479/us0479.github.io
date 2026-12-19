@@ -248,5 +248,63 @@
         409
       ]
     }
+  },
+  "report_review": {
+    "postgres_integration": {
+      "finished_kst": "2026-12-19T01:34:22+09:00",
+      "postgresql": "16.16",
+      "command": "bash scripts/test-postgres.sh all",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "empty_database_sql": {
+      "command_files": [
+        "sql/schema.sql",
+        "sql/seed.sql",
+        "sql/seed.sql"
+      ],
+      "postgresql": "16.16",
+      "logical_tables": 8,
+      "columns": 44,
+      "physical_partitions": 3,
+      "logical_constraints": {
+        "primary_key": 8,
+        "foreign_key": 10,
+        "table_unique": 6,
+        "check": 10
+      },
+      "partial_unique_indexes": 1,
+      "customers_after_second_seed": [
+        "C1001",
+        "C1002",
+        "C1003"
+      ],
+      "rule": {
+        "code": "R02",
+        "window_seconds": 600,
+        "threshold_count": 5
+      },
+      "initial_operators": 0,
+      "initial_events": 0,
+      "sha256": {
+        "sql/schema.sql": "ff30be00881dd7318c5c4a1ba7346195a9822daa20e7bc11502dbe4514dc7213",
+        "sql/seed.sql": "780794144866bd2f8e30aea92e985846407d6d9da89ced99d95d8bf07369f160"
+      }
+    }
+  },
+  "template_review_rollback": {
+    "case": "SC-04 / TEST-08",
+    "command": "bash scripts/test-postgres.sh rollback",
+    "method": "connectionTerminationRollsBackProtection",
+    "finished_kst": "2026-12-19T15:38:07+09:00",
+    "postgresql": "16.16",
+    "scope": "Isolated PostgreSQL. Backend termination before commit and a successful new request.",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "capture": "docs/figures/demo-rollback.png"
   }
 }
